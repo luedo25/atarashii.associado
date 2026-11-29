@@ -62,16 +62,17 @@
         .brand-copy h1 { margin:0; color:#f8fafc; font-size:clamp(24px,4vw,30px); line-height:1.18; letter-spacing:-.035em; }
         .brand-copy p { margin:9px 0 0; color:#cbd5e1; font-size:14px; line-height:1.5; }
         .login-logo { display:block; width:min(100%,240px); max-height:118px; height:auto; margin:15px auto 0; object-fit:contain; }
-        .christmas-logo-wrap { position:relative; width:min(100%,240px); margin:15px auto 0; }
+        .christmas-logo-wrap { position:relative; width:min(100%,240px); margin:15px auto 0; padding-top:62px; }
         .christmas-logo-wrap .login-logo { width:100%; margin:0 auto; }
-        .santa-hat { position:absolute; z-index:2; top:-27px; left:50%; width:96px; height:auto; overflow:visible; transform:translateX(-50%) rotate(-8deg); filter:drop-shadow(0 5px 4px rgba(0,0,0,.38)); pointer-events:none; }
+        .santa-hat { position:absolute; z-index:2; top:0; left:50%; width:78px; height:auto; overflow:visible; transform:translateX(-50%) rotate(-7deg); filter:drop-shadow(0 5px 4px rgba(0,0,0,.38)); pointer-events:none; }
         .christmas-greeting { margin:14px 6px 0; color:#e0f2fe; font-size:13px; font-weight:650; line-height:1.5; text-align:center; text-shadow:0 2px 8px rgba(2,6,23,.35); }
         .christmas-greeting strong { color:#fff; font-size:15px; letter-spacing:.025em; }
         .christmas-snow { position:fixed; inset:0; z-index:0; width:100%; height:100%; pointer-events:none; }
         .login-layout { position:relative; z-index:1; }
 
+        .update-overlay { position:fixed; inset:0; z-index:1000002; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(3,8,20,.78); backdrop-filter:blur(7px); }
+        .update-overlay[hidden] { display:none; }
         .update-dialog { width:min(92vw,440px); max-height:calc(100svh - 32px); margin:auto; padding:0; overflow:auto; border:1px solid rgba(255,255,255,.6); border-radius:24px; color:#f8fafc; background:linear-gradient(145deg,#10213c,#172b45 62%,#173b34); box-shadow:0 24px 80px rgba(0,0,0,.5); }
-        .update-dialog::backdrop { background:rgba(3,8,20,.76); backdrop-filter:blur(7px); }
         .update-dialog-content { padding:clamp(24px,6vw,34px); text-align:center; }
         .update-ornament { display:grid; width:58px; height:58px; margin:0 auto 14px; place-items:center; border:1px solid rgba(255,255,255,.28); border-radius:50%; background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.04)); box-shadow:inset 0 1px rgba(255,255,255,.25),0 8px 24px rgba(0,0,0,.2); font-size:28px; }
         .update-dialog h2 { margin:0; color:#fff; font-size:clamp(23px,5vw,29px); line-height:1.2; }
@@ -130,9 +131,9 @@
             .brand-copy h1 { font-size:clamp(21px,6vw,27px); }
             .brand-copy p { font-size:12px; }
             .login-logo { width:min(70%,230px); max-height:96px; margin:12px auto; }
-            .christmas-logo-wrap { width:min(70%,230px); margin:12px auto; }
+            .christmas-logo-wrap { width:min(70%,230px); margin:12px auto; padding-top:52px; }
             .christmas-logo-wrap .login-logo { width:100%; max-height:96px; margin:0 auto; }
-            .santa-hat { top:-22px; width:82px; }
+            .santa-hat { top:0; width:66px; }
             .christmas-greeting { margin-top:8px; font-size:11px; }
             .christmas-greeting strong { font-size:13px; }
             .install-button { min-height:38px; margin:0 0 8px; padding:8px 12px; font-size:12px; }
@@ -154,9 +155,9 @@
             .brand-copy h1 { font-size:22px; }
             .brand-copy p { font-size:11px; }
             .login-logo { width:min(66%,210px); max-height:78px; margin:9px auto; }
-            .christmas-logo-wrap { width:min(66%,210px); margin:9px auto; }
+            .christmas-logo-wrap { width:min(66%,210px); margin:9px auto; padding-top:46px; }
             .christmas-logo-wrap .login-logo { max-height:78px; }
-            .santa-hat { top:-19px; width:72px; }
+            .santa-hat { top:0; width:58px; }
             .login-container { padding:14px 15px; }
             .login-container h2 { font-size:22px; }
             .login-intro { margin-bottom:10px; font-size:12px; }
@@ -168,9 +169,9 @@
             .brand-copy h1 { font-size:20px; }
             .brand-copy p { margin-top:5px; }
             .login-logo { max-height:62px; margin:6px auto; }
-            .christmas-logo-wrap { margin:6px auto; }
+            .christmas-logo-wrap { margin:6px auto; padding-top:41px; }
             .christmas-logo-wrap .login-logo { max-height:62px; }
-            .santa-hat { top:-16px; width:60px; }
+            .santa-hat { top:0; width:52px; }
             .christmas-greeting { margin-top:4px; font-size:10px; }
             .christmas-greeting strong { font-size:12px; }
             .login-container { padding-top:11px; padding-bottom:11px; }
@@ -267,15 +268,17 @@
         </section>
     </main>
 
-    <dialog id="christmasUpdateDialog" class="update-dialog" aria-labelledby="christmasUpdateTitle" aria-describedby="christmasUpdateMessage">
-        <div class="update-dialog-content">
-            <div class="update-ornament" aria-hidden="true">🎄</div>
-            <h2 id="christmasUpdateTitle">Uma atualização especial de Natal</h2>
-            <p id="christmasUpdateMessage">Feliz Natal! Para carregar a versão mais recente do AtarashiiAPP, toque no botão abaixo. Vamos limpar apenas o cache deste aplicativo e atualizar a tela inicial.</p>
-            <button type="button" id="updateAppButton" class="update-app-button">Atualizar o APP</button>
-            <div id="updateAppStatus" class="update-status" role="status" aria-live="polite"></div>
-        </div>
-    </dialog>
+    <div id="christmasUpdateDialog" class="update-overlay" role="dialog" aria-modal="true" aria-labelledby="christmasUpdateTitle" aria-describedby="christmasUpdateMessage" hidden>
+        <section class="update-dialog">
+            <div class="update-dialog-content">
+                <div class="update-ornament" aria-hidden="true">🎄</div>
+                <h2 id="christmasUpdateTitle">Uma atualização especial de Natal</h2>
+                <p id="christmasUpdateMessage">Feliz Natal! Para carregar a versão mais recente do AtarashiiAPP, toque no botão abaixo. Vamos limpar apenas o cache deste aplicativo e atualizar a tela inicial.</p>
+                <button type="button" id="updateAppButton" class="update-app-button">Atualizar o APP</button>
+                <div id="updateAppStatus" class="update-status" role="status" aria-live="polite"></div>
+            </div>
+        </section>
+    </div>
 
     <!-- SPINNER OVERLAY PARA LOGIN -->
     <div id="loadingSpinner" class="spinner-overlay">
@@ -459,7 +462,7 @@
 
     <script>
         (() => {
-            const chaveAtualizacao = 'atarashii_natal_cache_atualizado_v1';
+            const chaveAtualizacao = 'atarashii_natal_cache_atualizado_v2';
             const dialog = document.getElementById('christmasUpdateDialog');
             const botao = document.getElementById('updateAppButton');
             const status = document.getElementById('updateAppStatus');
@@ -471,11 +474,10 @@
             try { atualizacaoJaFeita = atualizacaoJaFeita || localStorage.getItem(chaveAtualizacao) === 'concluido'; } catch (_) {}
             try { atualizacaoJaFeita = atualizacaoJaFeita || sessionStorage.getItem(chaveAtualizacao) === 'concluido'; } catch (_) {}
             if (!atualizacaoJaFeita) {
-                if (typeof dialog.showModal === 'function') dialog.showModal();
-                else dialog.setAttribute('open', '');
+                dialog.hidden = false;
+                document.body.style.overflow = 'hidden';
+                requestAnimationFrame(() => botao.focus());
             }
-
-            dialog.addEventListener('cancel', event => event.preventDefault());
             botao.addEventListener('click', async () => {
                 botao.disabled = true;
                 botao.textContent = 'Atualizando...';
@@ -615,8 +617,11 @@
     <script>
 
 if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js')
-        .then(() => console.log('Service Worker ativo.'))
+    const urlServiceWorker = new URL('sw.js', document.baseURI);
+    urlServiceWorker.searchParams.set('build', 'natal-2026-v2');
+    navigator.serviceWorker.register(urlServiceWorker.href, { updateViaCache: 'none' })
+        .then(registro => registro.update().catch(() => null))
+        .then(() => console.log('Service Worker ativo e verificado.'))
         .catch((err) => console.log('Erro no SW:', err));
 }
         let disparadorInstalacao = null;
