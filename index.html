@@ -64,11 +64,22 @@
         .login-logo { display:block; width:min(100%,240px); max-height:118px; height:auto; margin:15px auto 0; object-fit:contain; }
         .christmas-logo-wrap { position:relative; width:min(100%,240px); margin:15px auto 0; }
         .christmas-logo-wrap .login-logo { width:100%; margin:0 auto; }
-        .santa-hat { position:absolute; z-index:2; top:-20px; right:22px; width:78px; height:auto; overflow:visible; transform:rotate(13deg); filter:drop-shadow(0 3px 3px rgba(0,0,0,.25)); pointer-events:none; }
+        .santa-hat { position:absolute; z-index:2; top:-27px; left:50%; width:96px; height:auto; overflow:visible; transform:translateX(-50%) rotate(-8deg); filter:drop-shadow(0 5px 4px rgba(0,0,0,.38)); pointer-events:none; }
         .christmas-greeting { margin:14px 6px 0; color:#e0f2fe; font-size:13px; font-weight:650; line-height:1.5; text-align:center; text-shadow:0 2px 8px rgba(2,6,23,.35); }
         .christmas-greeting strong { color:#fff; font-size:15px; letter-spacing:.025em; }
         .christmas-snow { position:fixed; inset:0; z-index:0; width:100%; height:100%; pointer-events:none; }
         .login-layout { position:relative; z-index:1; }
+
+        .update-dialog { width:min(92vw,440px); max-height:calc(100svh - 32px); margin:auto; padding:0; overflow:auto; border:1px solid rgba(255,255,255,.6); border-radius:24px; color:#f8fafc; background:linear-gradient(145deg,#10213c,#172b45 62%,#173b34); box-shadow:0 24px 80px rgba(0,0,0,.5); }
+        .update-dialog::backdrop { background:rgba(3,8,20,.76); backdrop-filter:blur(7px); }
+        .update-dialog-content { padding:clamp(24px,6vw,34px); text-align:center; }
+        .update-ornament { display:grid; width:58px; height:58px; margin:0 auto 14px; place-items:center; border:1px solid rgba(255,255,255,.28); border-radius:50%; background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.04)); box-shadow:inset 0 1px rgba(255,255,255,.25),0 8px 24px rgba(0,0,0,.2); font-size:28px; }
+        .update-dialog h2 { margin:0; color:#fff; font-size:clamp(23px,5vw,29px); line-height:1.2; }
+        .update-dialog p { margin:12px 0 22px; color:#dbeafe; font-size:14px; line-height:1.6; }
+        .update-app-button { width:100%; min-height:50px; padding:12px 18px; border:1px solid rgba(255,255,255,.35); border-radius:13px; color:#fff; background:linear-gradient(135deg,#c6283d,#a9152e 58%,#8e1027); box-shadow:inset 0 1px rgba(255,255,255,.28),0 9px 20px rgba(122,13,34,.32); cursor:pointer; font-size:15px; font-weight:800; transition:transform .18s,filter .18s; }
+        .update-app-button:hover { filter:brightness(1.08); transform:translateY(-1px); }
+        .update-app-button:disabled { cursor:wait; opacity:.72; transform:none; }
+        .update-status { min-height:18px; margin-top:10px; color:#cbd5e1; font-size:12px; }
         .install-button { display: none; width: 100%; margin: 0 0 16px; padding: 12px 16px; border: 1px solid #bfdbfe; border-radius: 12px; color: #1d4ed8; background: #eff6ff; cursor: pointer; font-size: 13px; font-weight: 700; transition: background .2s, transform .2s; }
         .install-button:hover { background: #dbeafe; transform: translateY(-1px); }
         .login-container { width: 100%; padding: clamp(22px, 4vw, 32px); border: 1px solid #e2e8f0; border-radius: 18px; background: var(--surface); box-shadow: 0 12px 32px rgba(15,23,42,.07); }
@@ -121,7 +132,7 @@
             .login-logo { width:min(70%,230px); max-height:96px; margin:12px auto; }
             .christmas-logo-wrap { width:min(70%,230px); margin:12px auto; }
             .christmas-logo-wrap .login-logo { width:100%; max-height:96px; margin:0 auto; }
-            .santa-hat { top:-15px; right:18px; width:66px; }
+            .santa-hat { top:-22px; width:82px; }
             .christmas-greeting { margin-top:8px; font-size:11px; }
             .christmas-greeting strong { font-size:13px; }
             .install-button { min-height:38px; margin:0 0 8px; padding:8px 12px; font-size:12px; }
@@ -145,7 +156,7 @@
             .login-logo { width:min(66%,210px); max-height:78px; margin:9px auto; }
             .christmas-logo-wrap { width:min(66%,210px); margin:9px auto; }
             .christmas-logo-wrap .login-logo { max-height:78px; }
-            .santa-hat { top:-12px; right:14px; width:58px; }
+            .santa-hat { top:-19px; width:72px; }
             .login-container { padding:14px 15px; }
             .login-container h2 { font-size:22px; }
             .login-intro { margin-bottom:10px; font-size:12px; }
@@ -159,7 +170,7 @@
             .login-logo { max-height:62px; margin:6px auto; }
             .christmas-logo-wrap { margin:6px auto; }
             .christmas-logo-wrap .login-logo { max-height:62px; }
-            .santa-hat { top:-10px; width:48px; }
+            .santa-hat { top:-16px; width:60px; }
             .christmas-greeting { margin-top:4px; font-size:10px; }
             .christmas-greeting strong { font-size:12px; }
             .login-container { padding-top:11px; padding-bottom:11px; }
@@ -190,11 +201,42 @@
                 <p>Continue sua jornada no Karate e acompanhe sua trajetória na Associação.</p>
                 <div class="christmas-logo-wrap">
                     <img src="arquivos/Atarashii_logo2.png" alt="Logo da Associação Atarashii" class="login-logo">
-                    <svg class="santa-hat" viewBox="0 0 100 76" aria-hidden="true" focusable="false">
-                        <path d="M14 55C20 28 43 9 72 7c-7 11-7 22 4 31 6 5 12 8 18 10l-5 13H24z" fill="#c91f37"/>
-                        <path d="M15 54c18 2 42-1 62-12 8 5 14 7 22 8l-5 14c-24 9-52 10-78 4-7-2-9-10-1-14z" fill="#fff"/>
-                        <circle cx="74" cy="8" r="10" fill="#fff"/>
-                        <path d="M20 57c20 4 43 1 60-8" fill="none" stroke="#e8eef5" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+                    <svg class="santa-hat" viewBox="0 0 120 92" aria-hidden="true" focusable="false">
+                        <defs>
+                            <linearGradient id="santaCap" x1=".15" y1=".85" x2=".78" y2=".1">
+                                <stop offset="0" stop-color="#7f1024"/>
+                                <stop offset=".32" stop-color="#c51f39"/>
+                                <stop offset=".68" stop-color="#f04452"/>
+                                <stop offset="1" stop-color="#9e132b"/>
+                            </linearGradient>
+                            <linearGradient id="santaBrim" x1=".2" y1="0" x2=".8" y2="1">
+                                <stop offset="0" stop-color="#fff"/>
+                                <stop offset=".5" stop-color="#e8eef5"/>
+                                <stop offset="1" stop-color="#b9c5d2"/>
+                            </linearGradient>
+                            <radialGradient id="santaPom" cx=".32" cy=".25" r=".8">
+                                <stop offset="0" stop-color="#fff"/>
+                                <stop offset=".68" stop-color="#f1f5f9"/>
+                                <stop offset="1" stop-color="#b8c2ce"/>
+                            </radialGradient>
+                            <filter id="santaDepth" x="-.25" y="-.25" width="1.5" height="1.7">
+                                <feGaussianBlur in="SourceAlpha" stdDeviation="1.8" result="blur"/>
+                                <feOffset dy="3" result="offset"/>
+                                <feComponentTransfer><feFuncA type="linear" slope=".38"/></feComponentTransfer>
+                                <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+                            </filter>
+                        </defs>
+                        <g filter="url(#santaDepth)">
+                            <path d="M17 64C24 38 43 17 69 11c8-2 16-1 23 2-7 7-9 15-6 23 3 9 11 16 23 22l-8 15H28z" fill="url(#santaCap)" stroke="#7f1024" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M25 59C37 34 51 20 72 15" fill="none" stroke="#ff9b9f" stroke-width="4" stroke-linecap="round" opacity=".42"/>
+                            <path d="M89 17c-5 9-4 17 1 24" fill="none" stroke="#791326" stroke-width="3" stroke-linecap="round" opacity=".48"/>
+                            <path d="M17 61c21 7 52 4 75-8 5 3 10 5 17 6 8 1 10 11 2 15-26 14-68 16-94 7-11-4-11-15 0-20z" fill="url(#santaBrim)" stroke="#d7e0e9" stroke-width="2"/>
+                            <path d="M23 67c22 6 48 3 68-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+                            <path d="M29 75c23 5 45 2 64-5" fill="none" stroke="#aeb9c5" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>
+                            <circle cx="92" cy="11" r="13" fill="url(#santaPom)" stroke="#dce4ec" stroke-width="2"/>
+                            <circle cx="87" cy="7" r="2.1" fill="#fff"/><circle cx="97" cy="8" r="2" fill="#fff"/>
+                            <circle cx="91" cy="14" r="2" fill="#fff"/><circle cx="99" cy="15" r="1.7" fill="#cbd5e1"/>
+                        </g>
                     </svg>
                 </div>
             </div>
@@ -224,6 +266,16 @@
             </div>
         </section>
     </main>
+
+    <dialog id="christmasUpdateDialog" class="update-dialog" aria-labelledby="christmasUpdateTitle" aria-describedby="christmasUpdateMessage">
+        <div class="update-dialog-content">
+            <div class="update-ornament" aria-hidden="true">🎄</div>
+            <h2 id="christmasUpdateTitle">Uma atualização especial de Natal</h2>
+            <p id="christmasUpdateMessage">Feliz Natal! Para carregar a versão mais recente do AtarashiiAPP, toque no botão abaixo. Vamos limpar apenas o cache deste aplicativo e atualizar a tela inicial.</p>
+            <button type="button" id="updateAppButton" class="update-app-button">Atualizar o APP</button>
+            <div id="updateAppStatus" class="update-status" role="status" aria-live="polite"></div>
+        </div>
+    </dialog>
 
     <!-- SPINNER OVERLAY PARA LOGIN -->
     <div id="loadingSpinner" class="spinner-overlay">
@@ -403,6 +455,74 @@
             recoveryDialog.showModal();
             document.getElementById('newPassword').focus();
         }
+    </script>
+
+    <script>
+        (() => {
+            const chaveAtualizacao = 'atarashii_natal_cache_atualizado_v1';
+            const dialog = document.getElementById('christmasUpdateDialog');
+            const botao = document.getElementById('updateAppButton');
+            const status = document.getElementById('updateAppStatus');
+            if (!dialog || !botao) return;
+
+            const parametrosDaPagina = new URLSearchParams(location.search);
+            const fluxoRedefinicaoSenha = parametrosDaPagina.has('reset_token');
+            let atualizacaoJaFeita = parametrosDaPagina.has('atualizar') || fluxoRedefinicaoSenha;
+            try { atualizacaoJaFeita = atualizacaoJaFeita || localStorage.getItem(chaveAtualizacao) === 'concluido'; } catch (_) {}
+            try { atualizacaoJaFeita = atualizacaoJaFeita || sessionStorage.getItem(chaveAtualizacao) === 'concluido'; } catch (_) {}
+            if (!atualizacaoJaFeita) {
+                if (typeof dialog.showModal === 'function') dialog.showModal();
+                else dialog.setAttribute('open', '');
+            }
+
+            dialog.addEventListener('cancel', event => event.preventDefault());
+            botao.addEventListener('click', async () => {
+                botao.disabled = true;
+                botao.textContent = 'Atualizando...';
+                if (status) status.textContent = 'Limpando o cache do AtarashiiAPP…';
+                try { localStorage.setItem(chaveAtualizacao, 'concluido'); } catch (_) {}
+                try { sessionStorage.setItem(chaveAtualizacao, 'concluido'); } catch (_) {}
+
+                try {
+                    const registrations = 'serviceWorker' in navigator
+                        ? await navigator.serviceWorker.getRegistrations()
+                        : [];
+                    const appScopes = registrations
+                        .map(registration => registration.scope)
+                        .filter(scope => location.href.startsWith(scope));
+                    if (!appScopes.length) appScopes.push(new URL('.', location.href).href);
+
+                    if ('caches' in window) {
+                        for (const cacheName of await window.caches.keys()) {
+                            try {
+                                const cache = await window.caches.open(cacheName);
+                                const requests = await cache.keys();
+                                const requestsDoApp = requests.filter(request =>
+                                    appScopes.some(scope => request.url.startsWith(scope))
+                                );
+                                if (requestsDoApp.length === requests.length && requests.length) {
+                                    await window.caches.delete(cacheName);
+                                } else {
+                                    await Promise.all(requestsDoApp.map(request => cache.delete(request)));
+                                }
+                            } catch (error) {
+                                console.warn('Não foi possível limpar uma parte do cache do app:', error);
+                            }
+                        }
+                    }
+
+                    await Promise.all(registrations
+                        .filter(registration => appScopes.includes(registration.scope))
+                        .map(registration => registration.update().catch(() => null)));
+                } catch (error) {
+                    console.warn('A limpeza de cache do AtarashiiAPP não pôde ser concluída:', error);
+                }
+
+                const destino = new URL('index.html', location.href);
+                destino.searchParams.set('atualizar', String(Date.now()));
+                location.replace(destino.href);
+            });
+        })();
     </script>
 
     <script>
