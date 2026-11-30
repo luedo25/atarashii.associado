@@ -337,7 +337,7 @@
         .btn-aplicar-filtro,.btn-limpar-filtro { min-height:36px; padding:8px 12px; border-radius:9px; font-size:11px; font-weight:750; cursor:pointer; }
         .btn-aplicar-filtro { border:1px solid #3b82f6; color:#fff; background:#2563eb; }
         .btn-limpar-filtro { border:1px solid rgba(148,163,184,.27); color:#cbd5e1; background:rgba(30,41,59,.7); }
-        .avaliacao-fisica-lista { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); width:100%; gap:12px; margin-top:14px; }
+        .avaliacao-fisica-lista { display:grid; grid-template-columns:minmax(0,1fr); width:100%; gap:12px; margin-top:14px; }
         .avaliacao-fisica-registro { min-width:0; padding:12px; border:1px solid rgba(148,163,184,.18); border-radius:12px; background:rgba(2,6,23,.26); }
         .avaliacao-fisica-registro-titulo { margin:0 0 9px; color:#bfdbfe; font-size:12px; font-weight:800; }
         .avaliacao-fisica-detalhes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
@@ -388,7 +388,7 @@
         .badge-miniatura svg { width:12px; height:12px; stroke-width:2.4; }
         @keyframes piscarAlertaFrequencia { 0%, 100% { opacity:1; } 50% { opacity:.35; } }
         @media (prefers-reduced-motion: reduce) { .mensagem-frequencia.alerta-piscante { animation:none; } }
-        @media (max-width: 900px) { .painel-grupo-grade { grid-template-columns:repeat(2,minmax(0,1fr)); } .avaliacao-fisica-lista { grid-template-columns:repeat(2,minmax(0,1fr)); } .avaliacao-fisica-registro { padding:14px; } }
+        @media (max-width: 900px) { .painel-grupo-grade { grid-template-columns:repeat(2,minmax(0,1fr)); } .avaliacao-fisica-registro { padding:14px; } }
         @media (max-width: 520px) { .painel-grupo { padding:14px; border-radius:16px; } .painel-grupo-ranking .painel-grupo-grade { grid-template-columns:1fr; } }
         @media (max-width: 560px) { .painel-pendencias-lista { grid-template-columns:1fr; } .avaliacao-fisica-lista { grid-template-columns:1fr; } .avaliacao-fisica-controles { width:100%; } .btn-filtro-avaliacao { width:100%; } .avaliacao-fisica-filtros { grid-template-columns:1fr; width:100%; } .avaliacao-fisica-acoes-filtro { grid-column:1; } .painel-pendencia-linha { gap:6px; padding:9px; } .painel-pendencia-label { font-size:12px; } .painel-pendencia-status { white-space:nowrap; } }
 
