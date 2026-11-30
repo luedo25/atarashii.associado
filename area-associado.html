@@ -318,7 +318,12 @@
         .painel-resumo-card strong .objetivo-estudos-pendente { color:#f87171; }
         .painel-resumo-card strong .objetivo-estudos-concluido { color:#86efac; }
         .painel-resumo-card .tempo-faixa-atual { display:block; margin-top:4px; color:var(--text-muted); font-size:11px; line-height:1.3; }
-        .painel-resumo-pendencias { grid-column:span 2; min-height:0; }
+        .painel-resumo-pendencias { grid-column:1 / -1; min-height:0; }
+        .painel-resumo-avaliacao-fisica { grid-column:1 / -1; min-width:0; }
+        .avaliacao-fisica-detalhes { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:10px; }
+        .avaliacao-fisica-detalhe { min-width:0; padding:9px 10px; border:1px solid rgba(148,163,184,.16); border-radius:10px; background:rgba(2,6,23,.22); }
+        .avaliacao-fisica-detalhe small { margin:0 0 4px; font-size:9px; }
+        .avaliacao-fisica-detalhe strong { font-size:13px; }
         .painel-pendencias-cabecalho { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
         .painel-pendencias-cabecalho small { display:block; margin-bottom:4px; color:var(--text-muted); font-size:9px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
         .painel-pendencias-cabecalho strong { display:block; color:var(--text-main); font-size:14px; }
@@ -363,9 +368,9 @@
         .badge-miniatura svg { width:12px; height:12px; stroke-width:2.4; }
         @keyframes piscarAlertaFrequencia { 0%, 100% { opacity:1; } 50% { opacity:.35; } }
         @media (prefers-reduced-motion: reduce) { .mensagem-frequencia.alerta-piscante { animation:none; } }
-        @media (max-width: 900px) { .painel-grupo-grade { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+        @media (max-width: 900px) { .painel-grupo-grade { grid-template-columns:repeat(2,minmax(0,1fr)); } .avaliacao-fisica-detalhes { grid-template-columns:repeat(2,minmax(0,1fr)); } }
         @media (max-width: 520px) { .painel-grupo { padding:14px; border-radius:16px; } .painel-grupo-ranking .painel-grupo-grade { grid-template-columns:1fr; } }
-        @media (max-width: 560px) { .painel-resumo-pendencias { grid-column:1 / -1; } .painel-pendencias-lista { grid-template-columns:1fr; } }
+        @media (max-width: 560px) { .painel-pendencias-lista { grid-template-columns:1fr; } .avaliacao-fisica-detalhes { grid-template-columns:1fr; } .painel-pendencia-linha { gap:6px; padding:9px; } .painel-pendencia-label { font-size:12px; } .painel-pendencia-status { white-space:nowrap; } }
 
         .btn-action { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; background: var(--accent-blue); color: white; border: none; border-radius: var(--radius-md); font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: none; transition: all 0.2s; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25); }
         .btn-action:active { transform: scale(0.98); opacity: 0.9; }
@@ -674,7 +679,7 @@
                     <button type="button" class="painel-resumo-card painel-resumo-acao" data-resumo-acao="frequencia" aria-label="Ver gráfico de Frequência de Aulas"><small>Frequência atual</small><strong id="resumoFrequencia">Carregando...</strong><span id="mensagemFrequencia" class="mensagem-frequencia"></span></button>
                     <button type="button" class="painel-resumo-card painel-resumo-acao" data-resumo-acao="exame" aria-label="Abrir a aba Exame: faixa atual"><small>Faixa atual</small><strong id="resumoFaixaAtual">Carregando...</strong><span id="tempoFaixaAtual" class="tempo-faixa-atual"></span><span id="statusParticipacaoExame" class="participacao-exame-status is-pending">Participação em exame: Verificando...</span></button>
                     <button type="button" class="painel-resumo-card painel-resumo-acao" data-resumo-acao="exame" aria-label="Abrir a aba Exame: próximo objetivo"><small>Próximo objetivo</small><strong id="resumoProximoObjetivo">Carregando...</strong></button>
-                    <div class="painel-resumo-card"><small>Última avaliação física</small><strong id="resumoAvaliacaoFisica">Carregando...</strong><span id="detalheAvaliacaoFisica" style="display:block;margin-top:6px;font-size:12px;color:var(--text-muted);line-height:1.5;"></span></div>
+                    <div class="painel-resumo-card painel-resumo-avaliacao-fisica"><small>Última avaliação física</small><strong id="resumoAvaliacaoFisica">Carregando...</strong><div id="detalheAvaliacaoFisica" class="avaliacao-fisica-detalhes" aria-live="polite"></div></div>
                     <div class="painel-resumo-card painel-resumo-pendencias" aria-labelledby="tituloPendenciasAluno">
                         <div class="painel-pendencias-cabecalho"><div><small>Acompanhamento</small><strong id="tituloPendenciasAluno">Pendências do aluno</strong></div><span id="resumoPendenciasTotal" class="painel-pendencias-total" aria-live="polite">Verificando...</span></div>
                         <div class="painel-pendencias-lista">
@@ -2287,7 +2292,12 @@
             const a = dados?.avaliacao;
             if (!a) { titulo.textContent = 'Ainda não registrada'; detalhe.textContent = 'Os resultados aparecerão aqui após a avaliação do professor.'; return; }
             titulo.textContent = `${a.trimestre}º trimestre de ${a.ano}`;
-            detalhe.textContent = `Agilidade: ${a.corrida_agilidade || '—'} · Condicionamento: ${a.corrida_condicionamento || '—'} · Abdominal: ${a.abdominal ?? '—'} · Flexão: ${a.flexao_braco ?? '—'}`;
+            detalhe.innerHTML = [
+                ['Corrida – Agilidade', a.corrida_agilidade || '—'],
+                ['Corrida – Condicionamento', a.corrida_condicionamento || '—'],
+                ['Abdominal (1 minuto)', a.abdominal ?? '—'],
+                ['Flexão de braço (1 minuto)', a.flexao_braco ?? '—']
+            ].map(([rotulo, valor]) => `<div class="avaliacao-fisica-detalhe"><small>${escaparHtml(rotulo)}</small><strong>${escaparHtml(valor)}</strong></div>`).join('');
         } catch (error) { titulo.textContent = 'Indisponível'; detalhe.textContent = 'Não foi possível carregar sua avaliação física.'; }
     }
 
