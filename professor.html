@@ -992,22 +992,30 @@
         </section>
 
         <section id="aba-avaliacao-fisica" class="tab-content">
-            <h2 style="margin-bottom:8px;">🏃 Avaliação física dos alunos</h2>
-            <p class="dashboard-intro">Selecione o aluno e o trimestre. Cada aluno pode ter uma avaliação por trimestre; salvar novamente atualiza os dados daquele período.</p>
+            <h2 style="margin-bottom:8px;">🏃 Avaliações físicas dos alunos</h2>
+            <p class="dashboard-intro">Cada aluno pode ter até quatro avaliações no ano, uma por trimestre. Selecione o aluno para consultar o histórico; salvar no mesmo trimestre substitui os valores existentes.</p>
             <div class="filtro-grid">
                 <div class="filtro-campo"><label for="avaliacaoFisicaAluno">🥋 Aluno:</label><select id="avaliacaoFisicaAluno"><option value="">Selecione um aluno</option></select></div>
-                <div class="filtro-campo"><label for="avaliacaoFisicaTrimestre">📅 Trimestre:</label><select id="avaliacaoFisicaTrimestre"><option value="1">1º trimestre (jan–mar)</option><option value="2">2º trimestre (abr–jun)</option><option value="3">3º trimestre (jul–set)</option><option value="4">4º trimestre (out–dez)</option></select></div>
-                <div class="filtro-campo"><label for="avaliacaoFisicaAno">Ano:</label><input id="avaliacaoFisicaAno" type="number" min="2020" max="2100"></div>
+                <div class="filtro-campo"><label for="avaliacaoFisicaFiltroSemestre">📅 Filtrar por semestre:</label><select id="avaliacaoFisicaFiltroSemestre"><option value="todos">Todos os períodos</option><option value="1">1º semestre (trimestres 1 e 2)</option><option value="2">2º semestre (trimestres 3 e 4)</option></select></div>
+                <div class="filtro-campo"><label for="avaliacaoFisicaFiltroAno">Ano consultado:</label><select id="avaliacaoFisicaFiltroAno"><option value="todos">Todos os anos</option></select></div>
             </div>
-            <div class="filtro-grid" style="margin-top:10px;">
-                <div class="filtro-campo"><label for="avaliacaoAgilidade">Corrida – Agilidade (tempo, mm:ss):</label><input id="avaliacaoAgilidade" type="text" maxlength="20" placeholder="Ex.: 00:35"></div>
-                <div class="filtro-campo"><label for="avaliacaoCondicionamento">Corrida – Condicionamento (tempo, mm:ss):</label><input id="avaliacaoCondicionamento" type="text" maxlength="20" placeholder="Ex.: 02:10"></div>
-                <div class="filtro-campo"><label for="avaliacaoAbdominal">Abdominal (repetições em 1 minuto):</label><input id="avaliacaoAbdominal" type="number" min="0" max="999" step="1" placeholder="Ex.: 30"></div>
-                <div class="filtro-campo"><label for="avaliacaoFlexao">Flexão de braço (repetições em 1 minuto):</label><input id="avaliacaoFlexao" type="number" min="0" max="999" step="1" placeholder="Ex.: 20"></div>
+            <div id="avaliacaoFisicaHistorico" style="margin-top:16px;"><div class="card-mensagem">Selecione um aluno para consultar as avaliações.</div></div>
+            <div style="margin-top:20px;padding:16px;border:1px solid #334155;border-radius:12px;background:rgba(15,23,42,.6);">
+                <h3 id="avaliacaoFisicaFormularioTitulo" style="margin-bottom:10px;">Registrar ou alterar avaliação</h3>
+                <div class="filtro-grid">
+                    <div class="filtro-campo"><label for="avaliacaoFisicaTrimestre">Trimestre:</label><select id="avaliacaoFisicaTrimestre"><option value="1">1º trimestre (jan–mar)</option><option value="2">2º trimestre (abr–jun)</option><option value="3">3º trimestre (jul–set)</option><option value="4">4º trimestre (out–dez)</option></select></div>
+                    <div class="filtro-campo"><label for="avaliacaoFisicaAno">Ano:</label><input id="avaliacaoFisicaAno" type="number" min="2020" max="2100"></div>
+                    <div class="filtro-campo"><label for="avaliacaoAgilidade">Corrida – Agilidade (tempo):</label><input id="avaliacaoAgilidade" type="text" maxlength="20" placeholder="Ex.: 00:35"></div>
+                    <div class="filtro-campo"><label for="avaliacaoCondicionamento">Corrida – Condicionamento (tempo):</label><input id="avaliacaoCondicionamento" type="text" maxlength="20" placeholder="Ex.: 02:10"></div>
+                    <div class="filtro-campo"><label for="avaliacaoAbdominal">Abdominal (repetições em 1 minuto):</label><input id="avaliacaoAbdominal" type="number" min="0" max="999" step="1" placeholder="Ex.: 30"></div>
+                    <div class="filtro-campo"><label for="avaliacaoFlexao">Flexão de braço (repetições em 1 minuto):</label><input id="avaliacaoFlexao" type="number" min="0" max="999" step="1" placeholder="Ex.: 20"></div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn-filtrar" onclick="salvarAvaliacaoFisicaProfessor()">💾 Salvar avaliação</button>
+                    <button type="button" class="btn-agenda-acao" id="btnCancelarEdicaoAvaliacaoFisica" hidden>Cancelar edição</button>
+                </div>
+                <p id="avaliacaoFisicaFeedback" aria-live="polite" style="margin-top:12px;color:#94a3b8;"></p>
             </div>
-            <button type="button" class="btn-filtrar" onclick="salvarAvaliacaoFisicaProfessor()">💾 Salvar avaliação física</button>
-            <p id="avaliacaoFisicaFeedback" aria-live="polite" style="margin-top:12px;color:#94a3b8;"></p>
-            <div id="avaliacaoFisicaHistorico" style="margin-top:16px;"></div>
         </section>
 
         <!-- ABA 3: RESUMO DE FREQUÊNCIA -->
@@ -2456,6 +2464,9 @@
             }
         }
 
+        let avaliacoesFisicasProfessor = [];
+        let edicaoAvaliacaoFisicaAtiva = false;
+
         async function carregarAvaliacaoFisicaProfessor() {
             const select = document.getElementById('avaliacaoFisicaAluno');
             const selecionado = select.value;
@@ -2466,20 +2477,73 @@
             }
             select.innerHTML = '<option value="">Selecione um aluno</option>' + listaAlunos.map(aluno => `<option value="${escaparHtml(aluno.usuario)}">${escaparHtml(aluno.nome || aluno.usuario)}</option>`).join('');
             if (selecionado) select.value = selecionado;
-            const ano = document.getElementById('avaliacaoFisicaAno');
-            if (!ano.value) ano.value = String(new Date().getFullYear());
-            if (!select.value) { document.getElementById('avaliacaoFisicaHistorico').innerHTML = '<div class="card-mensagem">Selecione um aluno para consultar ou registrar a avaliação.</div>'; return; }
+            if (!document.getElementById('avaliacaoFisicaAno').value) document.getElementById('avaliacaoFisicaAno').value = String(new Date().getFullYear());
+            if (!select.value) { document.getElementById('avaliacaoFisicaHistorico').innerHTML = '<div class="card-mensagem">Selecione um aluno para consultar as avaliações.</div>'; return; }
+            await consultarAvaliacoesFisicasProfessor();
+        }
+
+        async function consultarAvaliacoesFisicasProfessor() {
+            const usuario = document.getElementById('avaliacaoFisicaAluno').value;
+            const container = document.getElementById('avaliacaoFisicaHistorico');
+            if (!usuario) return;
+            container.innerHTML = '<div class="card-mensagem">Carregando histórico de avaliações...</div>';
             try {
-                const params = new URLSearchParams({ usuario: select.value, ano: ano.value, trimestre: document.getElementById('avaliacaoFisicaTrimestre').value });
+                const params = new URLSearchParams({
+                    usuario,
+                    semestre: document.getElementById('avaliacaoFisicaFiltroSemestre').value
+                });
                 const dados = await apiFetch(`/api/avaliacoes-fisicas?${params}`);
-                const registro = dados.avaliacao;
-                document.getElementById('avaliacaoAgilidade').value = registro?.corrida_agilidade || '';
-                document.getElementById('avaliacaoCondicionamento').value = registro?.corrida_condicionamento || '';
-                document.getElementById('avaliacaoAbdominal').value = registro?.abdominal ?? '';
-                document.getElementById('avaliacaoFlexao').value = registro?.flexao_braco ?? '';
-                document.getElementById('avaliacaoFisicaFeedback').textContent = registro ? `Avaliação carregada • ${registro.nome_aluno || registro.usuario} • ${registro.trimestre}º trimestre de ${registro.ano}` : 'Ainda não há avaliação neste trimestre.';
-                document.getElementById('avaliacaoFisicaHistorico').innerHTML = registro ? `<div class="card-mensagem"><strong>Última atualização:</strong> ${new Date(registro.atualizado_em).toLocaleString('pt-BR')}</div>` : '';
-            } catch (error) { document.getElementById('avaliacaoFisicaFeedback').textContent = error.message || 'Não foi possível consultar a avaliação.'; }
+                avaliacoesFisicasProfessor = Array.isArray(dados?.avaliacoes) ? dados.avaliacoes : [];
+                const filtroAno = document.getElementById('avaliacaoFisicaFiltroAno');
+                const anoSelecionado = filtroAno.value;
+                const anos = [...new Set(avaliacoesFisicasProfessor.map(a => String(a.ano)))].sort((a,b) => Number(b)-Number(a));
+                filtroAno.innerHTML = '<option value="todos">Todos os anos</option>' + anos.map(ano => `<option value="${ano}">${ano}</option>`).join('');
+                if (anos.includes(anoSelecionado)) filtroAno.value = anoSelecionado;
+                const avaliacoesVisiveis = anoSelecionado === 'todos' ? avaliacoesFisicasProfessor : avaliacoesFisicasProfessor.filter(a => String(a.ano) === anoSelecionado);
+                if (!avaliacoesVisiveis.length) {
+                    container.innerHTML = '<div class="card-mensagem">Nenhuma avaliação encontrada para os filtros selecionados.</div>';
+                    return;
+                }
+                container.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;">${avaliacoesVisiveis.map(a => `<article class="card-mensagem" style="min-width:0;"><h3 style="margin-bottom:8px;color:#bfdbfe;">${a.trimestre}º trimestre de ${a.ano}</h3><p>Corrida – Agilidade: <strong>${escaparHtml(a.corrida_agilidade || '—')}</strong></p><p>Corrida – Condicionamento: <strong>${escaparHtml(a.corrida_condicionamento || '—')}</strong></p><p>Abdominal (1 min): <strong>${a.abdominal ?? '—'}</strong></p><p>Flexão de braço (1 min): <strong>${a.flexao_braco ?? '—'}</strong></p><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;"><button type="button" class="btn-agenda-acao" data-editar-avaliacao-fisica="${a.ano}:${a.trimestre}">✏️ Alterar</button><button type="button" class="btn-agenda-acao" style="border-color:#ef4444;color:#fecaca;" data-excluir-avaliacao-fisica="${a.ano}:${a.trimestre}">🗑️ Excluir</button></div></article>`).join('')}</div>`;
+                document.getElementById('avaliacaoFisicaFeedback').textContent = `${avaliacoesVisiveis.length} avaliação(ões) encontrada(s).`;
+            } catch (error) {
+                container.innerHTML = `<div class="card-mensagem" style="color:#fecaca;">${escaparHtml(error.message || 'Não foi possível carregar as avaliações.')}</div>`;
+            }
+        }
+
+        function editarAvaliacaoFisica(ano, trimestre) {
+            const registro = avaliacoesFisicasProfessor.find(a => Number(a.ano) === Number(ano) && Number(a.trimestre) === Number(trimestre));
+            if (!registro) return;
+            document.getElementById('avaliacaoFisicaAno').value = registro.ano;
+            document.getElementById('avaliacaoFisicaTrimestre').value = registro.trimestre;
+            document.getElementById('avaliacaoAgilidade').value = registro.corrida_agilidade || '';
+            document.getElementById('avaliacaoCondicionamento').value = registro.corrida_condicionamento || '';
+            document.getElementById('avaliacaoAbdominal').value = registro.abdominal ?? '';
+            document.getElementById('avaliacaoFlexao').value = registro.flexao_braco ?? '';
+            document.getElementById('avaliacaoFisicaFormularioTitulo').textContent = `Alterar avaliação do ${trimestre}º trimestre de ${ano}`;
+            document.getElementById('btnCancelarEdicaoAvaliacaoFisica').hidden = false;
+            edicaoAvaliacaoFisicaAtiva = true;
+            document.getElementById('avaliacaoFisicaFormularioTitulo').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function cancelarEdicaoAvaliacaoFisica() {
+            edicaoAvaliacaoFisicaAtiva = false;
+            document.getElementById('avaliacaoFisicaFormularioTitulo').textContent = 'Registrar ou alterar avaliação';
+            document.getElementById('btnCancelarEdicaoAvaliacaoFisica').hidden = true;
+            document.getElementById('avaliacaoAgilidade').value = '';
+            document.getElementById('avaliacaoCondicionamento').value = '';
+            document.getElementById('avaliacaoAbdominal').value = '';
+            document.getElementById('avaliacaoFlexao').value = '';
+        }
+
+        async function excluirAvaliacaoFisica(ano, trimestre) {
+            const nome = obterNomeAluno(document.getElementById('avaliacaoFisicaAluno').value);
+            if (!confirm(`Excluir a avaliação física de ${nome}, referente ao ${trimestre}º trimestre de ${ano}?`)) return;
+            try {
+                await apiFetch(`/api/avaliacoes-fisicas/${encodeURIComponent(document.getElementById('avaliacaoFisicaAluno').value)}/${ano}/${trimestre}`, { method: 'DELETE' });
+                document.getElementById('avaliacaoFisicaFeedback').textContent = 'Avaliação excluída.';
+                await consultarAvaliacoesFisicasProfessor();
+            } catch (error) { document.getElementById('avaliacaoFisicaFeedback').textContent = error.message || 'Não foi possível excluir a avaliação.'; }
         }
 
         async function salvarAvaliacaoFisicaProfessor() {
@@ -2499,14 +2563,24 @@
             if (![1,2,3,4].includes(dados.trimestre)) { feedback.textContent = 'Selecione um trimestre válido.'; return; }
             try {
                 await apiFetch('/api/avaliacoes-fisicas', { method: 'POST', body: JSON.stringify(dados) });
-                feedback.textContent = 'Avaliação física salva com sucesso.';
-                await carregarAvaliacaoFisicaProfessor();
+                feedback.textContent = edicaoAvaliacaoFisicaAtiva ? 'Avaliação alterada com sucesso.' : 'Avaliação salva com sucesso.';
+                cancelarEdicaoAvaliacaoFisica();
+                await consultarAvaliacoesFisicasProfessor();
             } catch (error) { feedback.textContent = error.message || 'Não foi possível salvar a avaliação.'; }
         }
 
         document.getElementById('avaliacaoFisicaAluno')?.addEventListener('change', carregarAvaliacaoFisicaProfessor);
-        document.getElementById('avaliacaoFisicaTrimestre')?.addEventListener('change', carregarAvaliacaoFisicaProfessor);
-        document.getElementById('avaliacaoFisicaAno')?.addEventListener('change', carregarAvaliacaoFisicaProfessor);
+        document.getElementById('avaliacaoFisicaFiltroSemestre')?.addEventListener('change', consultarAvaliacoesFisicasProfessor);
+        document.getElementById('avaliacaoFisicaFiltroAno')?.addEventListener('change', consultarAvaliacoesFisicasProfessor);
+        document.getElementById('avaliacaoFisicaHistorico')?.addEventListener('click', event => {
+            const botaoEditar = event.target.closest('[data-editar-avaliacao-fisica]');
+            const botaoExcluir = event.target.closest('[data-excluir-avaliacao-fisica]');
+            if (botaoEditar) { const [ano, trimestre] = botaoEditar.dataset.editarAvaliacaoFisica.split(':'); editarAvaliacaoFisica(ano, trimestre); }
+            if (botaoExcluir) { const [ano, trimestre] = botaoExcluir.dataset.excluirAvaliacaoFisica.split(':'); excluirAvaliacaoFisica(ano, trimestre); }
+        });
+        document.getElementById('btnCancelarEdicaoAvaliacaoFisica')?.addEventListener('click', cancelarEdicaoAvaliacaoFisica);
+        const trimestreAtual = Math.floor(new Date().getMonth() / 3) + 1;
+        document.getElementById('avaliacaoFisicaTrimestre').value = String(trimestreAtual);
 
         document.addEventListener('DOMContentLoaded', async () => {
             const usuario = await Auth.exigirSessao('professor');
