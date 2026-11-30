@@ -340,10 +340,10 @@
         .avaliacao-fisica-lista { display:grid; grid-template-columns:minmax(0,1fr); width:100%; gap:12px; margin-top:14px; }
         .avaliacao-fisica-registro { min-width:0; padding:12px; border:1px solid rgba(148,163,184,.18); border-radius:12px; background:rgba(2,6,23,.26); }
         .avaliacao-fisica-registro-titulo { margin:0 0 9px; color:#bfdbfe; font-size:12px; font-weight:800; }
-        .avaliacao-fisica-detalhes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
-        .avaliacao-fisica-detalhe { min-width:0; padding:8px; border:1px solid rgba(148,163,184,.13); border-radius:9px; background:rgba(15,23,42,.6); }
-        .avaliacao-fisica-detalhe small { display:block; margin:0 0 4px; font-size:9px; }
-        .avaliacao-fisica-detalhe strong { font-size:12px; }
+        .avaliacao-fisica-detalhes { display:grid; grid-template-columns:repeat(4,minmax(145px,1fr)); gap:8px; min-width:0; width:100%; overflow-x:auto; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; scrollbar-width:thin; }
+        .avaliacao-fisica-detalhe { min-width:0; padding:9px; border:1px solid rgba(148,163,184,.13); border-radius:9px; background:rgba(15,23,42,.6); overflow-wrap:anywhere; }
+        .avaliacao-fisica-detalhe small { display:block; margin:0 0 5px; font-size:9px; line-height:1.35; overflow-wrap:anywhere; word-break:normal; }
+        .avaliacao-fisica-detalhe strong { font-size:12px; line-height:1.35; overflow-wrap:anywhere; }
         .painel-pendencias-cabecalho { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
         .painel-pendencias-cabecalho small { display:block; margin-bottom:4px; color:var(--text-muted); font-size:9px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
         .painel-pendencias-cabecalho strong { display:block; color:var(--text-main); font-size:14px; }
