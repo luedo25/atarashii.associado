@@ -340,10 +340,10 @@
         .avaliacao-fisica-lista { display:grid; grid-template-columns:minmax(0,1fr); width:100%; gap:12px; margin-top:14px; }
         .avaliacao-fisica-registro { min-width:0; padding:12px; border:1px solid rgba(148,163,184,.18); border-radius:12px; background:rgba(2,6,23,.26); }
         .avaliacao-fisica-registro-titulo { margin:0 0 9px; color:#bfdbfe; font-size:12px; font-weight:800; }
-        .avaliacao-fisica-detalhes { display:grid; grid-template-columns:repeat(4,minmax(145px,1fr)); gap:8px; min-width:0; width:100%; overflow-x:auto; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; scrollbar-width:thin; }
-        .avaliacao-fisica-detalhe { min-width:0; padding:9px; border:1px solid rgba(148,163,184,.13); border-radius:9px; background:rgba(15,23,42,.6); overflow-wrap:anywhere; }
-        .avaliacao-fisica-detalhe small { display:block; margin:0 0 5px; font-size:9px; line-height:1.35; overflow-wrap:anywhere; word-break:normal; }
-        .avaliacao-fisica-detalhe strong { font-size:12px; line-height:1.35; overflow-wrap:anywhere; }
+        .avaliacao-fisica-detalhes { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; min-width:0; width:100%; }
+        .avaliacao-fisica-detalhe { min-width:0; padding:8px 6px; border:1px solid rgba(148,163,184,.13); border-radius:9px; background:rgba(15,23,42,.6); overflow-wrap:anywhere; }
+        .avaliacao-fisica-detalhe small { display:block; margin:0 0 5px; font-size:clamp(7px,1vw,9px); line-height:1.3; overflow-wrap:anywhere; word-break:normal; white-space:normal; }
+        .avaliacao-fisica-detalhe strong { font-size:clamp(10px,1.2vw,12px); line-height:1.35; overflow-wrap:anywhere; }
         .painel-pendencias-cabecalho { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
         .painel-pendencias-cabecalho small { display:block; margin-bottom:4px; color:var(--text-muted); font-size:9px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
         .painel-pendencias-cabecalho strong { display:block; color:var(--text-main); font-size:14px; }
@@ -390,7 +390,7 @@
         @media (prefers-reduced-motion: reduce) { .mensagem-frequencia.alerta-piscante { animation:none; } }
         @media (max-width: 900px) { .painel-grupo-grade { grid-template-columns:repeat(2,minmax(0,1fr)); } .avaliacao-fisica-registro { padding:14px; } }
         @media (max-width: 520px) { .painel-grupo { padding:14px; border-radius:16px; } .painel-grupo-ranking .painel-grupo-grade { grid-template-columns:1fr; } }
-        @media (max-width: 560px) { .painel-pendencias-lista { grid-template-columns:1fr; } .avaliacao-fisica-lista { grid-template-columns:1fr; } .avaliacao-fisica-controles { width:100%; } .btn-filtro-avaliacao { width:100%; } .avaliacao-fisica-filtros { grid-template-columns:1fr; width:100%; } .avaliacao-fisica-acoes-filtro { grid-column:1; } .painel-pendencia-linha { gap:6px; padding:9px; } .painel-pendencia-label { font-size:12px; } .painel-pendencia-status { white-space:nowrap; } }
+        @media (max-width: 560px) { .painel-pendencias-lista { grid-template-columns:1fr; } .avaliacao-fisica-lista { grid-template-columns:1fr; } .avaliacao-fisica-registro { padding:8px; } .avaliacao-fisica-detalhes { grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; } .avaliacao-fisica-detalhe { padding:7px 4px; } .avaliacao-fisica-detalhe small { font-size:7px; letter-spacing:0; } .avaliacao-fisica-controles { width:100%; } .btn-filtro-avaliacao { width:100%; } .avaliacao-fisica-filtros { grid-template-columns:1fr; width:100%; } .avaliacao-fisica-acoes-filtro { grid-column:1; } .painel-pendencia-linha { gap:6px; padding:9px; } .painel-pendencia-label { font-size:12px; } .painel-pendencia-status { white-space:nowrap; } }
 
         .btn-action { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; background: var(--accent-blue); color: white; border: none; border-radius: var(--radius-md); font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: none; transition: all 0.2s; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25); }
         .btn-action:active { transform: scale(0.98); opacity: 0.9; }
@@ -2339,10 +2339,10 @@
         } else {
             lista.innerHTML = avaliacoes.map(a => {
                 const valores = [
-                    ['Corrida – Agilidade', a.corrida_agilidade || '—'],
-                    ['Corrida – Condicionamento', a.corrida_condicionamento || '—'],
-                    ['Abdominal · 1 min', a.abdominal ?? '—'],
-                    ['Flexão de braço · 1 min', a.flexao_braco ?? '—']
+                    ['Agilidade', a.corrida_agilidade || '—'],
+                    ['Condicionamento', a.corrida_condicionamento || '—'],
+                    ['Abdominal', a.abdominal ?? '—'],
+                    ['Flexão de braço', a.flexao_braco ?? '—']
                 ];
                 return `<article class="avaliacao-fisica-registro"><h3 class="avaliacao-fisica-registro-titulo">${a.trimestre}º trimestre · ${a.ano}</h3><div class="avaliacao-fisica-detalhes">${valores.map(([rotulo, valor]) => `<div class="avaliacao-fisica-detalhe"><small>${escaparHtml(rotulo)}</small><strong>${escaparHtml(valor)}</strong></div>`).join('')}</div></article>`;
             }).join('');
