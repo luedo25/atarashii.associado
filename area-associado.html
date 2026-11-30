@@ -674,6 +674,7 @@
                     <button type="button" class="painel-resumo-card painel-resumo-acao" data-resumo-acao="frequencia" aria-label="Ver gráfico de Frequência de Aulas"><small>Frequência atual</small><strong id="resumoFrequencia">Carregando...</strong><span id="mensagemFrequencia" class="mensagem-frequencia"></span></button>
                     <button type="button" class="painel-resumo-card painel-resumo-acao" data-resumo-acao="exame" aria-label="Abrir a aba Exame: faixa atual"><small>Faixa atual</small><strong id="resumoFaixaAtual">Carregando...</strong><span id="tempoFaixaAtual" class="tempo-faixa-atual"></span><span id="statusParticipacaoExame" class="participacao-exame-status is-pending">Participação em exame: Verificando...</span></button>
                     <button type="button" class="painel-resumo-card painel-resumo-acao" data-resumo-acao="exame" aria-label="Abrir a aba Exame: próximo objetivo"><small>Próximo objetivo</small><strong id="resumoProximoObjetivo">Carregando...</strong></button>
+                    <div class="painel-resumo-card"><small>Última avaliação física</small><strong id="resumoAvaliacaoFisica">Carregando...</strong><span id="detalheAvaliacaoFisica" style="display:block;margin-top:6px;font-size:12px;color:var(--text-muted);line-height:1.5;"></span></div>
                     <div class="painel-resumo-card painel-resumo-pendencias" aria-labelledby="tituloPendenciasAluno">
                         <div class="painel-pendencias-cabecalho"><div><small>Acompanhamento</small><strong id="tituloPendenciasAluno">Pendências do aluno</strong></div><span id="resumoPendenciasTotal" class="painel-pendencias-total" aria-live="polite">Verificando...</span></div>
                         <div class="painel-pendencias-lista">
@@ -2277,6 +2278,19 @@
         } catch (error) { atualizarStatusParticipacaoExame(false); container.innerHTML = '<div class="linha-tempo-item alerta">Não foi possível carregar o prontuário.</div>'; }
     }
 
+    async function carregarResumoAvaliacaoFisicaAluno() {
+        const titulo = document.getElementById('resumoAvaliacaoFisica');
+        const detalhe = document.getElementById('detalheAvaliacaoFisica');
+        if (!titulo || !detalhe) return;
+        try {
+            const dados = await apiFetch('/api/avaliacoes-fisicas/me');
+            const a = dados?.avaliacao;
+            if (!a) { titulo.textContent = 'Ainda não registrada'; detalhe.textContent = 'Os resultados aparecerão aqui após a avaliação do professor.'; return; }
+            titulo.textContent = `${a.trimestre}º trimestre de ${a.ano}`;
+            detalhe.textContent = `Agilidade: ${a.corrida_agilidade || '—'} · Condicionamento: ${a.corrida_condicionamento || '—'} · Abdominal: ${a.abdominal ?? '—'} · Flexão: ${a.flexao_braco ?? '—'}`;
+        } catch (error) { titulo.textContent = 'Indisponível'; detalhe.textContent = 'Não foi possível carregar sua avaliação física.'; }
+    }
+
     async function carregarResumoPersonalizado() {
         try {
             const [agenda, frequencia, exames, dadosBadges] = await Promise.all([
@@ -3644,6 +3658,7 @@
                 carregarLinhasDoTempoAluno(),
                 carregarProntuarioTecnicoAluno(),
                 carregarResumoPersonalizado(),
+                carregarResumoAvaliacaoFisicaAluno(),
                 carregarGraficoFrequencia(),
                 carregarStatusJustificativas(),
                 carregarMeusDesafios()

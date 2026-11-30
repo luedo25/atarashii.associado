@@ -741,6 +741,7 @@
         <button class="nav-btn" onclick="mudarAba('chamada', this)">📋 Chamada</button>
         <button class="nav-btn" onclick="mudarAba('agenda', this)">🗓️ Agenda</button>
         <button class="nav-btn" onclick="mudarAba('exames', this)">🥋 Exames</button>
+        <button class="nav-btn" onclick="mudarAba('avaliacao-fisica', this)">🏃 Avaliação física</button>
         <button class="nav-btn" onclick="mudarAba('ranking', this)">🏆 Ranking</button>
         <button class="nav-btn" onclick="mudarAba('banners', this)">📢 Banners</button>
         <button class="nav-btn" onclick="mudarAba('justificativas', this)">📝 Justificativas</button>
@@ -988,6 +989,25 @@
             <a class="btn-filtrar" id="btnAbrirGuiaEstudosProfessor" href="estudos/prototype/" style="display:inline-flex; align-items:center; gap:8px; margin:0 0 14px; text-decoration:none;">📚 Abrir Guia de Estudos</a>
             <button type="button" class="btn-filtrar" id="btnAtualizarEstudosProfessor" onclick="carregarProgressoEstudosProfessor()">🔄 Atualizar status</button>
             <div id="statusEstudosProfessor" aria-live="polite" style="margin-top:16px;"><div class="card-mensagem">Carregando progresso dos alunos...</div></div>
+        </section>
+
+        <section id="aba-avaliacao-fisica" class="tab-content">
+            <h2 style="margin-bottom:8px;">🏃 Avaliação física dos alunos</h2>
+            <p class="dashboard-intro">Selecione o aluno e o trimestre. Cada aluno pode ter uma avaliação por trimestre; salvar novamente atualiza os dados daquele período.</p>
+            <div class="filtro-grid">
+                <div class="filtro-campo"><label for="avaliacaoFisicaAluno">🥋 Aluno:</label><select id="avaliacaoFisicaAluno"><option value="">Selecione um aluno</option></select></div>
+                <div class="filtro-campo"><label for="avaliacaoFisicaTrimestre">📅 Trimestre:</label><select id="avaliacaoFisicaTrimestre"><option value="1">1º trimestre (jan–mar)</option><option value="2">2º trimestre (abr–jun)</option><option value="3">3º trimestre (jul–set)</option><option value="4">4º trimestre (out–dez)</option></select></div>
+                <div class="filtro-campo"><label for="avaliacaoFisicaAno">Ano:</label><input id="avaliacaoFisicaAno" type="number" min="2020" max="2100"></div>
+            </div>
+            <div class="filtro-grid" style="margin-top:10px;">
+                <div class="filtro-campo"><label for="avaliacaoAgilidade">Corrida – Agilidade (tempo, mm:ss):</label><input id="avaliacaoAgilidade" type="text" maxlength="20" placeholder="Ex.: 00:35"></div>
+                <div class="filtro-campo"><label for="avaliacaoCondicionamento">Corrida – Condicionamento (tempo, mm:ss):</label><input id="avaliacaoCondicionamento" type="text" maxlength="20" placeholder="Ex.: 02:10"></div>
+                <div class="filtro-campo"><label for="avaliacaoAbdominal">Abdominal (repetições em 1 minuto):</label><input id="avaliacaoAbdominal" type="number" min="0" max="999" step="1" placeholder="Ex.: 30"></div>
+                <div class="filtro-campo"><label for="avaliacaoFlexao">Flexão de braço (repetições em 1 minuto):</label><input id="avaliacaoFlexao" type="number" min="0" max="999" step="1" placeholder="Ex.: 20"></div>
+            </div>
+            <button type="button" class="btn-filtrar" onclick="salvarAvaliacaoFisicaProfessor()">💾 Salvar avaliação física</button>
+            <p id="avaliacaoFisicaFeedback" aria-live="polite" style="margin-top:12px;color:#94a3b8;"></p>
+            <div id="avaliacaoFisicaHistorico" style="margin-top:16px;"></div>
         </section>
 
         <!-- ABA 3: RESUMO DE FREQUÊNCIA -->
@@ -2215,6 +2235,7 @@
             if (nomeAba === 'visao-geral') carregarDashboardProfessor();
             else if (nomeAba === 'agenda') carregarAgendaProfessor();
             else if (nomeAba === 'exames') { carregarHistoricoExamesProfessor(); carregarConvitesPreAvaliacaoProfessor(); }
+            else if (nomeAba === 'avaliacao-fisica') carregarAvaliacaoFisicaProfessor();
             else if (nomeAba === 'estudos') carregarProgressoEstudosProfessor();
             else if (nomeAba === 'ranking') carregarRankingProfessor();
             else if (nomeAba === 'banners') carregarBannersProfessor();
@@ -2233,13 +2254,7 @@
             try {
                 const resposta = await fetchAutenticado(`${URL_API_SERVIDOR}/api/professor/estudos/progresso`);
                 const dados = await resposta.json();
-                
-                let alunos = Array.isArray(dados?.alunos) ? dados.alunos : [];
-                alunos = alunos.filter(aluno => {
-                    const alunoCadastrado = listaAlunos.find(a => a.usuario === aluno.usuario);
-                    return !(alunoCadastrado && alunoCadastrado.ativo === false);
-                });
-                
+                const alunos = Array.isArray(dados?.alunos) ? dados.alunos : [];
                 if (!alunos.length) {
                     container.innerHTML = '<div class="card-mensagem">Nenhum aluno cadastrado.</div>';
                     return;
@@ -2335,11 +2350,9 @@
                     return opt;
                 };
 
-                if (aluno.ativo !== false) {
-                    if (selectAlunoResumo) selectAlunoResumo.appendChild(makeOption());
-                    if (selectAlunoJustificativa) selectAlunoJustificativa.appendChild(makeOption());
-                    if (selectAlunoDesafio) selectAlunoDesafio.appendChild(makeOption());
-                }
+                if (selectAlunoResumo) selectAlunoResumo.appendChild(makeOption());
+                if (selectAlunoJustificativa) selectAlunoJustificativa.appendChild(makeOption());
+                if (selectAlunoDesafio) selectAlunoDesafio.appendChild(makeOption());
 
                 if (selectExameAluno && aluno.ativo !== false) {
                     selectExameAluno.appendChild(makeOption());
@@ -2443,6 +2456,58 @@
             }
         }
 
+        async function carregarAvaliacaoFisicaProfessor() {
+            const select = document.getElementById('avaliacaoFisicaAluno');
+            const selecionado = select.value;
+            if (!listaAlunos.length) {
+                try { listaAlunos = await apiFetch('/api/usuarios'); } catch (error) {
+                    document.getElementById('avaliacaoFisicaFeedback').textContent = error.message || 'Não foi possível carregar os alunos.'; return;
+                }
+            }
+            select.innerHTML = '<option value="">Selecione um aluno</option>' + listaAlunos.map(aluno => `<option value="${escaparHtml(aluno.usuario)}">${escaparHtml(aluno.nome || aluno.usuario)}</option>`).join('');
+            if (selecionado) select.value = selecionado;
+            const ano = document.getElementById('avaliacaoFisicaAno');
+            if (!ano.value) ano.value = String(new Date().getFullYear());
+            if (!select.value) { document.getElementById('avaliacaoFisicaHistorico').innerHTML = '<div class="card-mensagem">Selecione um aluno para consultar ou registrar a avaliação.</div>'; return; }
+            try {
+                const params = new URLSearchParams({ usuario: select.value, ano: ano.value, trimestre: document.getElementById('avaliacaoFisicaTrimestre').value });
+                const dados = await apiFetch(`/api/avaliacoes-fisicas?${params}`);
+                const registro = dados.avaliacao;
+                document.getElementById('avaliacaoAgilidade').value = registro?.corrida_agilidade || '';
+                document.getElementById('avaliacaoCondicionamento').value = registro?.corrida_condicionamento || '';
+                document.getElementById('avaliacaoAbdominal').value = registro?.abdominal ?? '';
+                document.getElementById('avaliacaoFlexao').value = registro?.flexao_braco ?? '';
+                document.getElementById('avaliacaoFisicaFeedback').textContent = registro ? `Avaliação carregada • ${registro.nome_aluno || registro.usuario} • ${registro.trimestre}º trimestre de ${registro.ano}` : 'Ainda não há avaliação neste trimestre.';
+                document.getElementById('avaliacaoFisicaHistorico').innerHTML = registro ? `<div class="card-mensagem"><strong>Última atualização:</strong> ${new Date(registro.atualizado_em).toLocaleString('pt-BR')}</div>` : '';
+            } catch (error) { document.getElementById('avaliacaoFisicaFeedback').textContent = error.message || 'Não foi possível consultar a avaliação.'; }
+        }
+
+        async function salvarAvaliacaoFisicaProfessor() {
+            const usuario = document.getElementById('avaliacaoFisicaAluno').value;
+            const feedback = document.getElementById('avaliacaoFisicaFeedback');
+            if (!usuario) { feedback.textContent = 'Selecione um aluno.'; return; }
+            const dados = {
+                usuario,
+                ano: Number(document.getElementById('avaliacaoFisicaAno').value),
+                trimestre: Number(document.getElementById('avaliacaoFisicaTrimestre').value),
+                corrida_agilidade: document.getElementById('avaliacaoAgilidade').value.trim(),
+                corrida_condicionamento: document.getElementById('avaliacaoCondicionamento').value.trim(),
+                abdominal: document.getElementById('avaliacaoAbdominal').value === '' ? null : Number(document.getElementById('avaliacaoAbdominal').value),
+                flexao_braco: document.getElementById('avaliacaoFlexao').value === '' ? null : Number(document.getElementById('avaliacaoFlexao').value)
+            };
+            if (!dados.ano || dados.ano < 2020 || dados.ano > 2100) { feedback.textContent = 'Informe um ano válido.'; return; }
+            if (![1,2,3,4].includes(dados.trimestre)) { feedback.textContent = 'Selecione um trimestre válido.'; return; }
+            try {
+                await apiFetch('/api/avaliacoes-fisicas', { method: 'POST', body: JSON.stringify(dados) });
+                feedback.textContent = 'Avaliação física salva com sucesso.';
+                await carregarAvaliacaoFisicaProfessor();
+            } catch (error) { feedback.textContent = error.message || 'Não foi possível salvar a avaliação.'; }
+        }
+
+        document.getElementById('avaliacaoFisicaAluno')?.addEventListener('change', carregarAvaliacaoFisicaProfessor);
+        document.getElementById('avaliacaoFisicaTrimestre')?.addEventListener('change', carregarAvaliacaoFisicaProfessor);
+        document.getElementById('avaliacaoFisicaAno')?.addEventListener('change', carregarAvaliacaoFisicaProfessor);
+
         document.addEventListener('DOMContentLoaded', async () => {
             const usuario = await Auth.exigirSessao('professor');
             if (!usuario) return;
@@ -2490,9 +2555,6 @@
                 }
 
                 const dadosFiltrados = dados.filter(item => {
-                    const alunoCadastrado = listaAlunos.find(a => a.usuario === item.usuario);
-                    if (alunoCadastrado && alunoCadastrado.ativo === false) return false;
-
                     const dataFalta = item.data_falta ? item.data_falta.substring(0, 10) : '';
                     const dentroDoPeriodo = dataFalta >= dataInicio && dataFalta <= dataFim;
                     const alunoCoincide = (usuarioSelecionado === 'todos') || (item.usuario === usuarioSelecionado);
@@ -2580,14 +2642,9 @@
                     return;
                 }
 
-                const dadosAtivos = dados.filter(item => {
-                    const alunoCadastrado = listaAlunos.find(a => a.usuario === item.usuario);
-                    return !(alunoCadastrado && alunoCadastrado.ativo === false);
-                });
-
                 const dadosFiltrados = (usuarioSelecionado === 'todos') 
-                    ? dadosAtivos 
-                    : dadosAtivos.filter(item => item.usuario === usuarioSelecionado);
+                    ? dados 
+                    : dados.filter(item => item.usuario === usuarioSelecionado);
 
                 if (dadosFiltrados.length === 0) {
                     container.innerHTML = "<div class='card-mensagem'><p>Nenhum desafio para o aluno selecionado.</p></div>";
@@ -2699,7 +2756,7 @@
                 return;
             }
 
-            let alunos = listaAlunos.filter(u => String(u.tipo).toLowerCase() !== 'professor' && u.ativo !== false);
+            let alunos = listaAlunos.filter(u => String(u.tipo).toLowerCase() !== 'professor');
             if (usuarioSelecionado !== 'todos') alunos = alunos.filter(u => u.usuario === usuarioSelecionado);
 
             try {
