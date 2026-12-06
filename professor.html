@@ -714,6 +714,17 @@
             h2 { font-size: 1.3rem; }
             .dashboard-grid { grid-template-columns: 1fr; }
         }
+        .exame-observacoes-professor {
+            min-width: 0;
+            margin: 14px 0;
+            padding: 14px;
+            border: 1px solid #334155;
+            border-radius: 8px;
+        }
+        .exame-observacoes-professor legend { padding: 0 6px; font-weight: 700; }
+        .exame-observacoes-professor p { margin: 0 0 12px; color: #94a3b8; line-height: 1.45; }
+        .exame-observacoes-professor textarea { box-sizing: border-box; margin-bottom: 0; }
+
     </style>
 </head>
 <body>
@@ -860,6 +871,32 @@
                     <div class="cadastro-campo"><label>Total</label><input type="text" id="exameTotal" readonly value="0,00"></div>
                     <div class="cadastro-campo"><label>Média</label><input type="text" id="exameMedia" readonly value="0,00"></div>
                 </div>
+                <fieldset id="observacoesExameProfessor" class="exame-observacoes-professor">
+                    <legend>Observações dos professores</legend>
+                    <p>Preenchimento opcional. O aluno pode ler estas informações ao clicar na faixa no histórico.</p>
+                    <div class="cadastro-grid">
+                        <div class="cadastro-campo">
+                            <label for="exameObs-pontosFortes">Pontos fortes</label>
+                            <textarea id="exameObs-pontosFortes" name="pontosFortes" maxlength="2000" rows="3"></textarea>
+                        </div>
+                        <div class="cadastro-campo">
+                            <label for="exameObs-pontosAMelhorar">Pontos a melhorar</label>
+                            <textarea id="exameObs-pontosAMelhorar" name="pontosAMelhorar" maxlength="2000" rows="3"></textarea>
+                        </div>
+                        <div class="cadastro-campo">
+                            <label for="exameObs-kihon">Kihon</label>
+                            <textarea id="exameObs-kihon" name="kihon" maxlength="2000" rows="3"></textarea>
+                        </div>
+                        <div class="cadastro-campo">
+                            <label for="exameObs-kata">Kata</label>
+                            <textarea id="exameObs-kata" name="kata" maxlength="2000" rows="3"></textarea>
+                        </div>
+                        <div class="cadastro-campo cadastro-campo-full">
+                            <label for="exameObs-kumite">Kumite</label>
+                            <textarea id="exameObs-kumite" name="kumite" maxlength="2000" rows="3"></textarea>
+                        </div>
+                    </div>
+                </fieldset>
                 <button type="submit" class="btn-salvar" id="btnSalvarExame">Salvar exame</button>
                 <div id="exameFeedbackProfessor" class="cadastro-feedback" role="status" aria-live="polite"></div>
             </form>
@@ -1990,7 +2027,28 @@
             catch (error) { document.getElementById('prontuarioFeedback').textContent = error.message; }
         });
         atualizarKataObrigatorio();
-        document.getElementById('exameAluno').addEventListener('change', carregarHistoricoExamesProfessor);
+        const selectAlunoExame = document.getElementById('exameAluno');
+        const observacoesExameProfessor = document.getElementById('observacoesExameProfessor');
+        const camposObservacoesExame = [...observacoesExameProfessor.querySelectorAll('textarea')];
+
+        function limparObservacoesExame() {
+            camposObservacoesExame.forEach(campo => { campo.value = ''; });
+        }
+
+        let alunoSelecionadoParaExame = selectAlunoExame.value;
+        selectAlunoExame.addEventListener('change', () => {
+            const novoAluno = selectAlunoExame.value;
+            const temObservacoes = camposObservacoesExame.some(campo => campo.value.trim());
+            if (alunoSelecionadoParaExame && novoAluno !== alunoSelecionadoParaExame && temObservacoes) {
+                if (!window.confirm('Trocar de aluno e descartar as observações ainda não salvas?')) {
+                    selectAlunoExame.value = alunoSelecionadoParaExame;
+                    return;
+                }
+                limparObservacoesExame();
+            }
+            alunoSelecionadoParaExame = novoAluno;
+            carregarHistoricoExamesProfessor();
+        });
         document.getElementById('formExameProfessor').addEventListener('submit', async event => {
             event.preventDefault();
             const botao = document.getElementById('btnSalvarExame');
@@ -2001,15 +2059,19 @@
                 kihon: document.getElementById('exameKihon').value,
                 kata: document.getElementById('exameKata').value,
                 kumite: document.getElementById('exameKumite').value,
-                perguntas: document.getElementById('examePerguntas').value
+                perguntas: document.getElementById('examePerguntas').value,
+                observacoes: Object.fromEntries(camposObservacoesExame.map(campo => [campo.name, campo.value.trim()]))
             };
             if (!dados.usuario) return definirFeedbackExame('Selecione um aluno ativo.', 'erro');
 
             botao.disabled = true;
             botao.textContent = 'Salvando...';
             definirFeedbackExame('');
+            selectAlunoExame.disabled = true;
+            observacoesExameProfessor.disabled = true;
             try {
                 const resultado = await apiFetch('/api/exames', { method: 'POST', body: JSON.stringify(dados) });
+                limparObservacoesExame();
                 definirFeedbackExame(`Exame ${resultado.exame.faixa} registrado com sucesso.`, 'sucesso');
                 await carregarHistoricoExamesProfessor();
             } catch (error) {
@@ -2017,6 +2079,8 @@
             } finally {
                 botao.disabled = false;
                 botao.textContent = 'Salvar exame';
+                selectAlunoExame.disabled = false;
+                observacoesExameProfessor.disabled = false;
             }
         });
 

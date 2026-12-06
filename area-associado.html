@@ -545,6 +545,47 @@
         .raspadinha-nota { margin-top:10px; color:#aebacb; font-size:11px; line-height:1.45; }
         @media (max-width:380px) { .raspadinha-dialog { padding:20px 13px 16px; } .raspadinha-board { padding:7px; gap:4px; } }
 
+        .btn-detalhes-faixa {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 4px;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-detalhes-faixa:focus-visible {
+            border-radius: 4px;
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+        .exame-detalhes-lista {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+            gap: 8px;
+            margin: 0 0 18px;
+        }
+        .exame-detalhes-lista > div {
+            padding: 8px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+        }
+        .exame-detalhes-lista dd { margin: 4px 0 0; font-weight: 700; }
+        .exame-observacoes-lista { margin: 12px 0 0; }
+        .exame-observacoes-lista dt { font-weight: 700; }
+        .exame-observacoes-lista dd {
+            margin: 4px 0 12px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.5;
+        }
+
     </style>
 </head>
 <body>
@@ -903,7 +944,7 @@
             <div id="prontuarioTecnicoAluno" class="linha-tempo-lista">Aguardando avaliação do professor.</div>
         </section>
         <section class="exam-card" aria-labelledby="tituloExamesFaixa">
-            <header class="exam-card-heading"><span class="exam-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4H4v3a5 5 0 0 0 5 5M17 4h3v3a5 5 0 0 1-5 5"/><path d="M7 3h10v7a5 5 0 0 1-10 0z"/><path d="m12 6 1 2 2 .3-1.5 1.5.4 2.2-1.9-1-1.9 1 .4-2.2L9 8.3l2-.3z"/></svg></span><div><h3 id="tituloExamesFaixa">Exames de Faixa</h3><p>Consulte suas notas e o histórico das graduações.</p></div></header>
+            <header class="exam-card-heading"><span class="exam-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4H4v3a5 5 0 0 0 5 5M17 4h3v3a5 5 0 0 1-5 5"/><path d="M7 3h10v7a5 5 0 0 1-10 0z"/><path d="m12 6 1 2 2 .3-1.5 1.5.4 2.2-1.9-1-1.9 1 .4-2.2L9 8.3l2-.3z"/></svg></span><div><h3 id="tituloExamesFaixa">Exames de Faixa</h3><p>Selecione uma faixa para ver os detalhes e as observações dos professores.</p></div></header>
             <div class="table-container">
                 <table>
                     <thead>
@@ -914,6 +955,21 @@
                     </tbody>
                 </table>
             </div>
+            <dialog id="modalDetalhesExame" class="perfil-dialog" aria-labelledby="tituloDetalhesExame">
+                <div class="perfil-dialog-content">
+                    <div class="perfil-dialog-header">
+                        <h2 id="tituloDetalhesExame">Detalhes do exame</h2>
+                        <form method="dialog">
+                            <button type="submit" class="btn-fechar-perfil" aria-label="Fechar detalhes do exame" autofocus>&times;</button>
+                        </form>
+                    </div>
+                    <p class="perfil-descricao" id="periodoDetalhesExame"></p>
+                    <dl class="exame-detalhes-lista" id="notasDetalhesExame"></dl>
+                    <h3>Observações dos professores</h3>
+                    <dl class="exame-observacoes-lista" id="observacoesDetalhesExame"></dl>
+                    <p class="perfil-descricao" id="semObservacoesExame" hidden>Nenhuma observação foi registrada para este exame.</p>
+                </div>
+            </dialog>
         </section>
 
         <section class="exam-card exam-card--programa" aria-labelledby="tituloConteudoProgramatico">
@@ -2230,6 +2286,47 @@
         } catch (e) {}
     }
 
+    function formatarNotaDoExame(valor) {
+        const nota = Number(valor);
+        return valor != null && valor !== '' && Number.isFinite(nota)
+            ? nota.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+            : '—';
+    }
+
+    function abrirDetalhesExame(exame) {
+        const modal = document.getElementById('modalDetalhesExame');
+        document.getElementById('tituloDetalhesExame').textContent = `Faixa ${exame.faixa}`;
+        document.getElementById('periodoDetalhesExame').textContent = normalizarPeriodoExame(exame.ano);
+
+        const notas = [
+            ['Kihon', exame.kihon], ['Kata', exame.kata], ['Kumite', exame.kumite],
+            ['Perguntas', exame.perguntas], ['Total', exame.total], ['Média', exame.media]
+        ];
+        document.getElementById('notasDetalhesExame').innerHTML = notas.map(([rotulo, nota]) =>
+            `<div><dt>${rotulo}</dt><dd>${formatarNotaDoExame(nota)}</dd></div>`
+        ).join('');
+
+        const observacoes = [
+            ['Pontos fortes', exame.observacoes?.pontosFortes],
+            ['Pontos a melhorar', exame.observacoes?.pontosAMelhorar],
+            ['Kihon', exame.observacoes?.kihon],
+            ['Kata', exame.observacoes?.kata],
+            ['Kumite', exame.observacoes?.kumite]
+        ];
+        const camposPreenchidos = observacoes.filter(([, texto]) => typeof texto === 'string' && texto.trim());
+        document.getElementById('observacoesDetalhesExame').innerHTML = camposPreenchidos.map(([rotulo, texto]) =>
+            `<dt>${rotulo}</dt><dd>${escaparHtml(texto)}</dd>`
+        ).join('');
+        document.getElementById('semObservacoesExame').hidden = camposPreenchidos.length > 0;
+
+        modal.showModal();
+        modal.scrollTop = 0;
+    }
+
+    document.getElementById('modalDetalhesExame').addEventListener('close', () => {
+        document.getElementById('observacoesDetalhesExame').replaceChildren();
+    });
+
     async function carregarNotasAluno() {
         const tabelaBody = document.getElementById('corpoTabelaNotas');
         if (!tabelaBody) return;
@@ -2247,7 +2344,23 @@
                 const linha = document.createElement('tr');
                 const corFaixa = /^#[0-9a-f]{3,8}$/i.test(exame.cor_faixa || '') ? exame.cor_faixa : '#ffffff';
                 const corTexto = /^#[0-9a-f]{3,8}$/i.test(exame.cor_texto || '') ? exame.cor_texto : '#0f172a';
-                linha.innerHTML = `<td style="background-color: ${corFaixa}; color: ${corTexto}; border-radius: 4px;">${escaparHtml(exame.faixa)}</td><td>${escaparHtml(exame.ano)}</td><td>${Number(exame.kihon).toFixed(1)}</td><td>${Number(exame.kata).toFixed(1)}</td><td>${Number(exame.kumite).toFixed(1)}</td><td>${Number(exame.perguntas).toFixed(1)}</td><td class="col-total">${Number(exame.total).toFixed(1)}</td><td class="col-media">${Number(exame.media).toFixed(1)}</td>`;
+                linha.innerHTML = `
+                    <td style="background-color: ${corFaixa}; color: ${corTexto}; border-radius: 4px;">
+                        <button type="button" class="btn-detalhes-faixa" aria-haspopup="dialog">
+                            ${escaparHtml(exame.faixa)} <span aria-hidden="true">↗</span>
+                        </button>
+                    </td>
+                    <td>${escaparHtml(exame.ano)}</td>
+                    <td>${formatarNotaDoExame(exame.kihon)}</td>
+                    <td>${formatarNotaDoExame(exame.kata)}</td>
+                    <td>${formatarNotaDoExame(exame.kumite)}</td>
+                    <td>${formatarNotaDoExame(exame.perguntas)}</td>
+                    <td class="col-total">${formatarNotaDoExame(exame.total)}</td>
+                    <td class="col-media">${formatarNotaDoExame(exame.media)}</td>
+                `;
+                const botaoFaixa = linha.querySelector('.btn-detalhes-faixa');
+                botaoFaixa.setAttribute('aria-label', `Ver detalhes da faixa ${exame.faixa}, ${normalizarPeriodoExame(exame.ano)}`);
+                botaoFaixa.addEventListener('click', () => abrirDetalhesExame(exame));
                 tabelaBody.appendChild(linha);
             });
         } catch (error) {
