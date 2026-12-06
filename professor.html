@@ -1842,9 +1842,9 @@
 
         function atualizarCalculoExame() {
             const notas = camposNotasExame.map(id => Number(document.getElementById(id).value) || 0);
-            const total = notas.reduce((soma, nota) => soma + nota, 0);
+            const total = Number(notas.reduce((soma, nota) => soma + nota, 0).toFixed(2));
             document.getElementById('exameTotal').value = total.toFixed(2).replace('.', ',');
-            const media = (notas[0] + notas[1] + notas[2]) / 3;
+            const media = total / 3;
             document.getElementById('exameMedia').value = media.toFixed(2).replace('.', ',');
         }
 
