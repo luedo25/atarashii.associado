@@ -838,7 +838,7 @@
 
         <section id="aba-exames" class="tab-content">
             <h2>🥋 Registrar exame de faixa</h2>
-            <p style="color:#94a3b8; margin:6px 0 16px; line-height:1.45;">Somente alunos ativos podem receber um novo registro. O total e a média são calculados automaticamente.</p>
+            <p style="color:#94a3b8; margin:6px 0 16px; line-height:1.45;">Selecione um aluno ativo e a faixa. Se já houver um exame nessa faixa, o formulário carregará as notas e observações para edição.</p>
             <form id="formExameProfessor" class="filtro-datas-container">
                 <div class="cadastro-grid">
                     <div class="cadastro-campo cadastro-campo-full">
@@ -846,7 +846,7 @@
                         <select id="exameAluno" required><option value="">Carregando alunos...</option></select>
                     </div>
                     <div class="cadastro-campo">
-                        <label for="exameFaixa">Nova graduação</label>
+                        <label for="exameFaixa">Graduação do exame</label>
                         <select id="exameFaixa" required>
                             <option value="Branca/Amarela">Branca / Amarela</option>
                             <option value="Amarela/Vermelha">Amarela / Vermelha</option>
@@ -897,7 +897,7 @@
                         </div>
                     </div>
                 </fieldset>
-                <button type="submit" class="btn-salvar" id="btnSalvarExame">Salvar exame</button>
+                <button type="submit" class="btn-salvar" id="btnSalvarExame" disabled>Salvar exame</button>
                 <div id="exameFeedbackProfessor" class="cadastro-feedback" role="status" aria-live="polite"></div>
             </form>
             <form id="formProntuarioTecnico" class="filtro-datas-container" style="margin-top:18px;">
@@ -912,6 +912,7 @@
                     <div class="cadastro-campo"><label>Kumite</label><select id="prontuarioKumiteStatus"><option value="pendente">Pendente</option><option value="aprovado">Aprovado</option></select><textarea id="prontuarioKumiteObservacao" placeholder="O que precisa melhorar no Kumite"></textarea></div>
                 </div><button class="btn-salvar">Salvar prontuário</button><div id="prontuarioFeedback" class="cadastro-feedback"></div>
             </form>
+            <button type="button" class="btn-salvar" id="btnRecarregarExames" style="margin-top:16px;" disabled>Recarregar histórico de exames</button>
             <div id="historicoExamesProfessor" class="agenda-lista" style="margin-top:16px;"><div class="card-mensagem">Selecione um aluno para visualizar o histórico.</div></div>
 
             <section class="filtro-datas-container" style="margin-top:18px;">
@@ -1973,9 +1974,30 @@
             }
         });
 
-        async function carregarHistoricoExamesProfessor() {
-            const usuario = document.getElementById('exameAluno').value;
+        function renderizarHistoricoExamesProfessor(exames) {
             const container = document.getElementById('historicoExamesProfessor');
+            if (!exames.length) {
+                container.innerHTML = '<div class="card-mensagem">Este aluno ainda não possui exames registrados.</div>';
+                return;
+            }
+
+            const linhas = exames.map(exame => {
+                const corFaixa = /^#[0-9a-f]{3,8}$/i.test(exame.cor_faixa || '') ? exame.cor_faixa : '#ffffff';
+                const corTexto = /^#[0-9a-f]{3,8}$/i.test(exame.cor_texto || '') ? exame.cor_texto : '#0f172a';
+                return `<tr><td><span style="display:inline-block;padding:4px 8px;border-radius:5px;background:${corFaixa};color:${corTexto};font-weight:bold;">${escaparHtml(exame.faixa)}</span></td><td>${escaparHtml(exame.ano)}</td><td>${Number(exame.kihon).toFixed(2)}</td><td>${Number(exame.kata).toFixed(2)}</td><td>${Number(exame.kumite).toFixed(2)}</td><td>${Number(exame.perguntas).toFixed(2)}</td><td>${Number(exame.total).toFixed(2)}</td><td>${Number(exame.media).toFixed(2)}</td></tr>`;
+            }).join('');
+            container.innerHTML = `<div class="table-responsive"><table class="tabela-resumo"><thead><tr><th>Faixa</th><th>Ano</th><th>Kihon</th><th>Kata</th><th>Kumite</th><th>Perguntas</th><th>Total</th><th>Média</th></tr></thead><tbody>${linhas}</tbody></table></div>`;
+        }
+
+        async function carregarHistoricoExamesProfessor() {
+            if (salvandoExame || rascunhoExameAlterado) return;
+            const usuario = selectAlunoExame.value;
+            const consulta = ++versaoConsultaExame;
+            const container = document.getElementById('historicoExamesProfessor');
+            const faixaAnterior = chaveDaFaixaExame(selectFaixaExame.value);
+            historicoExamesAluno = null;
+            emConsultaExame = Boolean(usuario);
+            preencherFormularioExame();
             if (!usuario) {
                 container.innerHTML = '<div class="card-mensagem">Selecione um aluno para visualizar o histórico.</div>';
                 return;
@@ -1983,14 +2005,21 @@
             container.innerHTML = '<div class="card-mensagem">Carregando histórico de exames...</div>';
             try {
                 const exames = await apiFetch(`/api/exames/${encodeURIComponent(usuario)}`);
-                if (!exames.length) {
-                    container.innerHTML = '<div class="card-mensagem">Este aluno ainda não possui exames registrados.</div>';
-                    return;
-                }
-                const linhas = exames.map(exame => `<tr><td><span style="display:inline-block;padding:4px 8px;border-radius:5px;background:${escaparHtml(exame.cor_faixa)};color:${escaparHtml(exame.cor_texto)};font-weight:bold;">${escaparHtml(exame.faixa)}</span></td><td>${escaparHtml(exame.ano)}</td><td>${Number(exame.kihon).toFixed(2)}</td><td>${Number(exame.kata).toFixed(2)}</td><td>${Number(exame.kumite).toFixed(2)}</td><td>${Number(exame.perguntas).toFixed(2)}</td><td>${Number(exame.total).toFixed(2)}</td><td>${Number(exame.media).toFixed(2)}</td></tr>`).join('');
-                container.innerHTML = `<div class="table-responsive"><table class="tabela-resumo"><thead><tr><th>Faixa</th><th>Ano</th><th>Kihon</th><th>Kata</th><th>Kumite</th><th>Perguntas</th><th>Total</th><th>Média</th></tr></thead><tbody>${linhas}</tbody></table></div>`;
+                if (consulta !== versaoConsultaExame || selectAlunoExame.value !== usuario) return;
+                if (!Array.isArray(exames)) throw new Error('O servidor retornou um histórico inválido.');
+                historicoExamesAluno = { usuario, exames };
+                atualizarOpcoesFaixaExame(exames, faixaAnterior);
+                renderizarHistoricoExamesProfessor(exames);
+                emConsultaExame = false;
+                preencherFormularioExame();
             } catch (error) {
-                container.innerHTML = `<div class="card-mensagem" style="color:#fecaca;">${escaparHtml(error.message || 'Não foi possível carregar o histórico.')}</div>`;
+                if (consulta !== versaoConsultaExame || selectAlunoExame.value !== usuario) return;
+                emConsultaExame = false;
+                atualizarOpcoesFaixaExame([], faixaAnterior);
+                atualizarEstadoFormularioExame();
+                const mensagem = error.message || 'Não foi possível carregar o histórico.';
+                definirFeedbackExame(`${mensagem} Recarregue o histórico antes de salvar.`, 'erro');
+                container.innerHTML = `<div class="card-mensagem" style="color:#fecaca;">${escaparHtml(mensagem)}</div>`;
             }
         }
 
@@ -2027,60 +2056,169 @@
             catch (error) { document.getElementById('prontuarioFeedback').textContent = error.message; }
         });
         atualizarKataObrigatorio();
+        const formExame = document.getElementById('formExameProfessor');
         const selectAlunoExame = document.getElementById('exameAluno');
+        const selectFaixaExame = document.getElementById('exameFaixa');
+        const selectMesExame = document.getElementById('exameMes');
+        const inputAnoExame = document.getElementById('exameAno');
+        const botaoSalvarExame = document.getElementById('btnSalvarExame');
+        const botaoRecarregarExames = document.getElementById('btnRecarregarExames');
         const observacoesExameProfessor = document.getElementById('observacoesExameProfessor');
         const camposObservacoesExame = [...observacoesExameProfessor.querySelectorAll('textarea')];
+        const inputsNotasExame = camposNotasExame.map(id => document.getElementById(id));
+        const chavesNotasExame = ['kihon', 'kata', 'kumite', 'perguntas'];
+        const faixasPadraoExame = [...selectFaixaExame.options].map(opcao => opcao.cloneNode(true));
+        let historicoExamesAluno = null;
+        let exameEmEdicao = null;
+        let versaoConsultaExame = 0;
+        let emConsultaExame = false;
+        let salvandoExame = false;
+        let faixaComRegistrosDuplicados = false;
+        let rascunhoExameAlterado = false;
+        let alunoSelecionadoParaExame = selectAlunoExame.value;
+        let faixaSelecionadaParaExame = selectFaixaExame.value;
+        let periodoNovoExame = null;
 
-        function limparObservacoesExame() {
-            camposObservacoesExame.forEach(campo => { campo.value = ''; });
+        function chaveDaFaixaExame(faixa) {
+            return String(faixa || '').toLowerCase().replace(/\s+/g, '');
         }
 
-        let alunoSelecionadoParaExame = selectAlunoExame.value;
-        selectAlunoExame.addEventListener('change', () => {
-            const novoAluno = selectAlunoExame.value;
-            const temObservacoes = camposObservacoesExame.some(campo => campo.value.trim());
-            if (alunoSelecionadoParaExame && novoAluno !== alunoSelecionadoParaExame && temObservacoes) {
-                if (!window.confirm('Trocar de aluno e descartar as observações ainda não salvas?')) {
-                    selectAlunoExame.value = alunoSelecionadoParaExame;
-                    return;
-                }
-                limparObservacoesExame();
+        function atualizarOpcoesFaixaExame(exames, faixaPreferida) {
+            const opcoes = faixasPadraoExame.map(opcao => opcao.cloneNode(true));
+            const chaves = new Set(opcoes.map(opcao => chaveDaFaixaExame(opcao.value)));
+            for (const exame of exames) {
+                const chave = chaveDaFaixaExame(exame.faixa);
+                if (!chave || chaves.has(chave)) continue;
+                opcoes.push(new Option(exame.faixa, exame.faixa));
+                chaves.add(chave);
             }
-            alunoSelecionadoParaExame = novoAluno;
+            selectFaixaExame.replaceChildren(...opcoes);
+            const opcaoAnterior = opcoes.find(opcao => chaveDaFaixaExame(opcao.value) === faixaPreferida);
+            if (opcaoAnterior) selectFaixaExame.value = opcaoAnterior.value;
+        }
+
+        function atualizarEstadoFormularioExame() {
+            const historicoDisponivel = historicoExamesAluno?.usuario === selectAlunoExame.value;
+            const bloquearEdicao = salvandoExame || !historicoDisponivel || faixaComRegistrosDuplicados;
+
+            selectAlunoExame.disabled = salvandoExame;
+            selectFaixaExame.disabled = salvandoExame || !historicoDisponivel;
+            selectMesExame.disabled = bloquearEdicao || Boolean(exameEmEdicao);
+            inputAnoExame.disabled = bloquearEdicao || Boolean(exameEmEdicao);
+            inputsNotasExame.forEach(campo => { campo.disabled = bloquearEdicao; });
+            observacoesExameProfessor.disabled = bloquearEdicao;
+            botaoSalvarExame.disabled = bloquearEdicao;
+            botaoSalvarExame.textContent = salvandoExame
+                ? 'Salvando...'
+                : exameEmEdicao ? 'Atualizar exame' : 'Salvar exame';
+            botaoRecarregarExames.disabled = salvandoExame || emConsultaExame || !selectAlunoExame.value;
+        }
+
+        function preencherFormularioExame() {
+            faixaSelecionadaParaExame = selectFaixaExame.value;
+            const chave = chaveDaFaixaExame(faixaSelecionadaParaExame);
+            const correspondencias = historicoExamesAluno?.exames.filter(exame => chaveDaFaixaExame(exame.faixa) === chave) || [];
+            faixaComRegistrosDuplicados = correspondencias.length > 1;
+            exameEmEdicao = correspondencias.length === 1 ? correspondencias[0] : null;
+
+            inputsNotasExame.forEach((campo, indice) => {
+                campo.value = exameEmEdicao?.[chavesNotasExame[indice]] ?? 0;
+            });
+            camposObservacoesExame.forEach(campo => {
+                campo.value = exameEmEdicao?.observacoes?.[campo.name] ?? '';
+            });
+            if (exameEmEdicao) {
+                const periodo = String(exameEmEdicao.ano ?? '').match(/^\s*(junho|dezembro)\s*\/\s*(\d{4})\s*$/i);
+                selectMesExame.value = periodo ? periodo[1].toLowerCase() : '';
+                inputAnoExame.value = periodo ? periodo[2] : '';
+            } else if (periodoNovoExame) {
+                selectMesExame.value = periodoNovoExame.mes;
+                inputAnoExame.value = periodoNovoExame.ano;
+            }
+            atualizarCalculoExame();
+            rascunhoExameAlterado = false;
+            atualizarEstadoFormularioExame();
+
+            if (faixaComRegistrosDuplicados) {
+                definirFeedbackExame('Há mais de um exame no histórico para esta faixa. Revise os registros antes de editar.', 'erro');
+            } else if (exameEmEdicao) {
+                definirFeedbackExame(`Editando o exame de ${exameEmEdicao.ano || 'período não informado'}.`);
+            } else if (emConsultaExame) {
+                definirFeedbackExame('Consultando o histórico de exames...');
+            } else {
+                definirFeedbackExame('');
+            }
+        }
+
+        function confirmarTrocaDeExame() {
+            return !rascunhoExameAlterado || window.confirm('Descartar as alterações ainda não salvas?');
+        }
+
+        selectAlunoExame.addEventListener('change', () => {
+            if (!confirmarTrocaDeExame()) {
+                selectAlunoExame.value = alunoSelecionadoParaExame;
+                return;
+            }
+            alunoSelecionadoParaExame = selectAlunoExame.value;
+            rascunhoExameAlterado = false;
+            if (!selectAlunoExame.value) atualizarOpcoesFaixaExame([], chaveDaFaixaExame(selectFaixaExame.value));
             carregarHistoricoExamesProfessor();
         });
-        document.getElementById('formExameProfessor').addEventListener('submit', async event => {
+        selectFaixaExame.addEventListener('change', () => {
+            if (confirmarTrocaDeExame()) preencherFormularioExame();
+            else selectFaixaExame.value = faixaSelecionadaParaExame;
+        });
+        [...inputsNotasExame, ...camposObservacoesExame].forEach(campo => {
+            campo.addEventListener('input', () => { rascunhoExameAlterado = true; });
+        });
+        [selectMesExame, inputAnoExame].forEach(campo => {
+            campo.addEventListener('input', () => {
+                periodoNovoExame = { mes: selectMesExame.value, ano: inputAnoExame.value };
+                rascunhoExameAlterado = true;
+            });
+        });
+        botaoRecarregarExames.addEventListener('click', () => {
+            if (!confirmarTrocaDeExame()) return;
+            rascunhoExameAlterado = false;
+            carregarHistoricoExamesProfessor();
+        });
+        atualizarEstadoFormularioExame();
+
+        formExame.addEventListener('submit', async event => {
             event.preventDefault();
-            const botao = document.getElementById('btnSalvarExame');
+            if (botaoSalvarExame.disabled || historicoExamesAluno?.usuario !== selectAlunoExame.value) return;
+
             const dados = {
-                usuario: document.getElementById('exameAluno').value,
-                faixa: document.getElementById('exameFaixa').value,
-                ano: `${document.getElementById('exameMes').value} / ${document.getElementById('exameAno').value}`,
-                kihon: document.getElementById('exameKihon').value,
-                kata: document.getElementById('exameKata').value,
-                kumite: document.getElementById('exameKumite').value,
-                perguntas: document.getElementById('examePerguntas').value,
+                usuario: selectAlunoExame.value,
+                faixa: selectFaixaExame.value,
+                ano: `${selectMesExame.value} / ${inputAnoExame.value}`,
+                ...Object.fromEntries(inputsNotasExame.map((campo, indice) => [chavesNotasExame[indice], campo.value])),
                 observacoes: Object.fromEntries(camposObservacoesExame.map(campo => [campo.name, campo.value.trim()]))
             };
-            if (!dados.usuario) return definirFeedbackExame('Selecione um aluno ativo.', 'erro');
+            const editando = Boolean(exameEmEdicao);
+            const caminho = editando ? `/api/exames/${encodeURIComponent(exameEmEdicao.id)}` : '/api/exames';
 
-            botao.disabled = true;
-            botao.textContent = 'Salvando...';
+            salvandoExame = true;
+            atualizarEstadoFormularioExame();
             definirFeedbackExame('');
-            selectAlunoExame.disabled = true;
-            observacoesExameProfessor.disabled = true;
             try {
-                const resultado = await apiFetch('/api/exames', { method: 'POST', body: JSON.stringify(dados) });
-                limparObservacoesExame();
-                definirFeedbackExame(`Exame ${resultado.exame.faixa} registrado com sucesso.`, 'sucesso');
-                await carregarHistoricoExamesProfessor();
+                const resultado = await apiFetch(caminho, {
+                    method: editando ? 'PUT' : 'POST',
+                    body: JSON.stringify(dados)
+                });
+                const exameSalvo = resultado.exame;
+                const exames = historicoExamesAluno.exames.filter(exame => exame.id !== exameSalvo.id);
+                exames.push(exameSalvo);
+                exames.sort((a, b) => a.id - b.id);
+                historicoExamesAluno.exames = exames;
+                renderizarHistoricoExamesProfessor(exames);
+                preencherFormularioExame();
+                definirFeedbackExame(editando ? 'Exame atualizado com sucesso.' : 'Exame registrado com sucesso.', 'sucesso');
             } catch (error) {
                 definirFeedbackExame(error.message || 'Não foi possível salvar o exame.', 'erro');
             } finally {
-                botao.disabled = false;
-                botao.textContent = 'Salvar exame';
-                selectAlunoExame.disabled = false;
-                observacoesExameProfessor.disabled = false;
+                salvandoExame = false;
+                atualizarEstadoFormularioExame();
             }
         });
 
@@ -2652,7 +2790,8 @@
 
             usuarioAtivo = usuario.usuario;
             preencherFiltrosComPeriodoAtual();
-            document.getElementById('exameAno').value = String(new Date().getFullYear());
+            inputAnoExame.value = String(new Date().getFullYear());
+            periodoNovoExame = { mes: selectMesExame.value, ano: inputAnoExame.value };
             atualizarCalculoExame();
             try {
                 listaAlunos = await apiFetch('/api/usuarios');
