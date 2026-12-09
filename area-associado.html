@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
     <script src="api.js"></script>
+    <script src="ranking-arquivos.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js" integrity="sha384-y49Zu59jZHJL/PLKgZPv3k2WI9c0Yp3pWB76V8OBVCb0QBKS8l4Ff3YslzHVX76Y" crossorigin="anonymous"></script>
     <link rel="manifest" href="./manifest.json">
@@ -587,6 +588,16 @@
             line-height: 1.5;
         }
 
+        .ranking-arquivos { margin-top: 18px; min-width: 0; }
+        .ranking-arquivos summary { cursor: pointer; padding: 8px 2px; font-weight: 700; }
+        .ranking-arquivo-temporada { margin-top: 8px; padding: 4px 10px; border: 1px solid #475569; border-radius: 8px; }
+        .ranking-arquivo-temporada summary small, .ranking-arquivo-informacao { color: #a9b8cb; font-size: .85rem; }
+        .ranking-arquivo-informacao { margin: 8px 0; }
+        .ranking-arquivo-scroll { max-width: 100%; overflow-x: auto; margin: 8px 0; }
+        .ranking-arquivo-tabela { width: 100%; min-width: 350px; border-collapse: collapse; font-size: .85rem; color: inherit; }
+        .ranking-arquivo-tabela th, .ranking-arquivo-tabela td { padding: 8px 6px; border-bottom: 1px solid #475569; text-align: left; }
+        .ranking-arquivo-tabela th:not(:nth-child(2)), .ranking-arquivo-tabela td:not(:nth-child(2)) { text-align: center; }
+        .ranking-arquivo-repetir { margin: 4px 0; padding: 6px 10px; border: 1px solid #475569; border-radius: 6px; color: inherit; background: #1e293b; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -1520,6 +1531,10 @@
             <div id="listaRanking" class="ranking-list">
                 <p style="text-align: center; color: var(--text-muted);">Carregando ranking oficial...</p>
             </div>
+            <details id="historicoRankingAluno" class="ranking-arquivos">
+                <summary>Temporadas anteriores</summary>
+                <div id="listaArquivosRankingAluno"></div>
+            </details>
         </div>
 
     </div>
@@ -2725,6 +2740,11 @@
     }
     atualizarContagemRegressivaRanking();
     window.setInterval(atualizarContagemRegressivaRanking, 1000);
+
+    window.inicializarTemporadasArquivadas?.(
+        document.getElementById('historicoRankingAluno'),
+        document.getElementById('listaArquivosRankingAluno')
+    );
 
     async function carregarRanking() {
         const container = document.getElementById('listaRanking');

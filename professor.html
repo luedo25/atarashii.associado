@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Área do Professor</title>
     <script src="api.js"></script>
+    <script src="ranking-arquivos.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html, body { max-width: 100%; overflow-x: hidden; }
@@ -725,6 +726,16 @@
         .exame-observacoes-professor p { margin: 0 0 12px; color: #94a3b8; line-height: 1.45; }
         .exame-observacoes-professor textarea { box-sizing: border-box; margin-bottom: 0; }
 
+        .ranking-arquivos { margin-top: 18px; min-width: 0; }
+        .ranking-arquivos summary { cursor: pointer; padding: 8px 2px; font-weight: 700; }
+        .ranking-arquivo-temporada { margin-top: 8px; padding: 4px 10px; border: 1px solid #475569; border-radius: 8px; }
+        .ranking-arquivo-temporada summary small, .ranking-arquivo-informacao { color: #a9b8cb; font-size: .85rem; }
+        .ranking-arquivo-informacao { margin: 8px 0; }
+        .ranking-arquivo-scroll { max-width: 100%; overflow-x: auto; margin: 8px 0; }
+        .ranking-arquivo-tabela { width: 100%; min-width: 350px; border-collapse: collapse; font-size: .85rem; color: inherit; }
+        .ranking-arquivo-tabela th, .ranking-arquivo-tabela td { padding: 8px 6px; border-bottom: 1px solid #475569; text-align: left; }
+        .ranking-arquivo-tabela th:not(:nth-child(2)), .ranking-arquivo-tabela td:not(:nth-child(2)) { text-align: center; }
+        .ranking-arquivo-repetir { margin: 4px 0; padding: 6px 10px; border: 1px solid #475569; border-radius: 6px; color: inherit; background: #1e293b; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -949,9 +960,9 @@
                 <div id="rankingArquivoFeedback" class="cadastro-feedback" role="status" aria-live="polite"></div>
             </div>
 
-            <details class="filtro-datas-container" style="margin-top:18px;">
-                <summary style="cursor:pointer;font-weight:700;">Temporadas arquivadas</summary>
-                <div id="listaArquivosRanking" class="agenda-lista" style="margin-top:10px;"><div class="card-mensagem">Carregando histórico...</div></div>
+            <details id="historicoRankingProfessor" class="filtro-datas-container ranking-arquivos">
+                <summary>Temporadas arquivadas</summary>
+                <div id="listaArquivosRanking"></div>
             </details>
         </section>
 
@@ -2228,52 +2239,25 @@
             feedback.className = tipo ? `cadastro-feedback ${tipo}` : 'cadastro-feedback';
         }
 
-        function formatarDataArquivoRanking(valor) {
-            if (!valor) return 'Data não informada';
-            const data = new Date(valor);
-            return Number.isNaN(data.getTime()) ? 'Data não informada' : data.toLocaleString('pt-BR');
-        }
-
-        function renderizarArquivosRanking(arquivos) {
-            const container = document.getElementById('listaArquivosRanking');
-            if (!arquivos.length) {
-                container.innerHTML = '<div class="card-mensagem">Nenhuma temporada foi arquivada até o momento.</div>';
-                return;
-            }
-            container.innerHTML = arquivos.map(arquivo => `
-                <article class="agenda-card concluido">
-                    <div class="agenda-card-topo">
-                        <h3>Temporada ${escaparHtml(arquivo.ano)}</h3>
-                        <span class="agenda-status concluido">Arquivada</span>
-                    </div>
-                    <p class="agenda-card-info">👥 ${Number(arquivo.total_alunos) || 0} aluno(s) no ranking</p>
-                    <p class="agenda-card-info">🏆 Maior pontuação: ${Number(arquivo.maior_pontuacao) || 0} pontos</p>
-                    <p class="agenda-card-info">📅 ${escaparHtml(formatarDataArquivoRanking(arquivo.arquivado_em))} por ${escaparHtml(arquivo.arquivado_por)}</p>
-                </article>`).join('');
-        }
+        const historicoRankingProfessor = window.inicializarTemporadasArquivadas?.(
+            document.getElementById('historicoRankingProfessor'),
+            document.getElementById('listaArquivosRanking')
+        );
 
         let temporadaRankingProfessor = null;
 
         async function carregarRankingProfessor() {
             const rankingContainer = document.getElementById('rankingAtualProfessor');
-            const arquivosContainer = document.getElementById('listaArquivosRanking');
             const painelArquivar = document.getElementById('painelArquivarRanking');
             painelArquivar.hidden = true;
             temporadaRankingProfessor = null;
             rankingContainer.innerHTML = '<div class="card-mensagem">Carregando ranking da temporada...</div>';
-            arquivosContainer.innerHTML = '<div class="card-mensagem">Carregando histórico...</div>';
             try {
-                const [dadosRanking, dadosArquivos] = await Promise.all([
-                    apiFetch('/api/ranking'),
-                    apiFetch('/api/ranking/arquivos')
-                ]);
-                const arquivos = dadosArquivos.arquivos || [];
-                renderizarArquivosRanking(arquivos);
+                const dadosRanking = await apiFetch('/api/ranking');
                 const temporada = dadosRanking.temporada;
                 const ano = Number(temporada?.ano) || 2027;
-                const anoArquivado = arquivos.some(arquivo => Number(arquivo.ano) === ano);
-                if (!temporada?.aberta || ano < 2027 || anoArquivado) {
-                    const anoInicio = Math.max(2027, anoArquivado ? ano + 1 : ano);
+                if (!temporada?.aberta || ano < 2027) {
+                    const anoInicio = Math.max(2027, ano);
                     rankingContainer.innerHTML = `<div class="card-mensagem">O ranking da temporada ${anoInicio} começa em 1º de janeiro de ${anoInicio}.</div>`;
                     return;
                 }
@@ -2296,7 +2280,6 @@
             } catch (error) {
                 const mensagem = escaparHtml(error.message || 'Não foi possível carregar o ranking.');
                 rankingContainer.innerHTML = `<div class="card-mensagem" style="color:#fecaca;">${mensagem}</div>`;
-                arquivosContainer.innerHTML = '<div class="card-mensagem">Não foi possível carregar o histórico.</div>';
             }
         }
 
@@ -2318,6 +2301,7 @@
                     body: JSON.stringify({ ano: Number(ano), confirmacao })
                 });
                 definirFeedbackRanking(resposta.mensagem || 'Temporada arquivada com sucesso.', 'sucesso');
+                historicoRankingProfessor?.atualizar();
                 await carregarRankingProfessor();
             } catch (error) {
                 definirFeedbackRanking(error.message || 'Não foi possível arquivar a temporada.', 'erro');
@@ -2327,7 +2311,10 @@
             }
         }
 
-        document.getElementById('btnAtualizarRanking').addEventListener('click', carregarRankingProfessor);
+        document.getElementById('btnAtualizarRanking').addEventListener('click', () => {
+            carregarRankingProfessor();
+            historicoRankingProfessor?.atualizar();
+        });
         document.getElementById('btnArquivarRanking').addEventListener('click', arquivarRankingAtual);
 
         function obterBotaoAba(nomeAba) {
