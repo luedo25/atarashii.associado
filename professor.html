@@ -933,7 +933,7 @@
             <div class="chamada-header">
                 <div>
                     <h2>🏆 Ranking por temporada</h2>
-                    <p style="color:#94a3b8; margin-top:6px; line-height:1.45;">A temporada atual considera presenças e badges conquistados a partir de 1º de janeiro.</p>
+                    <p style="color:#94a3b8; margin-top:6px; line-height:1.45;">Cada temporada tem sua própria pontuação de presenças, badges e jogo da cobrinha.</p>
                 </div>
                 <button type="button" class="btn-novo-aluno" id="btnAtualizarRanking">↻ Atualizar ranking</button>
             </div>
@@ -942,17 +942,17 @@
                 <div class="card-mensagem">Abra esta aba para carregar o ranking atual.</div>
             </div>
 
-            <div class="filtro-datas-container" style="margin-top:18px;">
+            <div class="filtro-datas-container" id="painelArquivarRanking" style="margin-top:18px;" hidden>
                 <h3 style="margin:0 0 8px;">Arquivar temporada <span id="anoRankingAtual"></span></h3>
-                <p style="color:#cbd5e1; margin:0 0 14px; line-height:1.5;">O arquivamento guarda uma cópia final da classificação e de cada badge conquistado. Nenhuma presença ou badge será apagado; a nova temporada inicia automaticamente em janeiro.</p>
+                <p style="color:#cbd5e1; margin:0 0 14px; line-height:1.5;">O arquivamento encerra a temporada e guarda a classificação final e os badges. A nova temporada abre em janeiro.</p>
                 <button type="button" class="btn-agenda-acao btn-agenda-excluir" id="btnArquivarRanking">📦 Arquivar ranking desta temporada</button>
                 <div id="rankingArquivoFeedback" class="cadastro-feedback" role="status" aria-live="polite"></div>
             </div>
 
-            <div style="margin-top:18px;">
-                <h3 style="margin:0 0 10px;">Temporadas arquivadas</h3>
-                <div id="listaArquivosRanking" class="agenda-lista"><div class="card-mensagem">Carregando histórico...</div></div>
-            </div>
+            <details class="filtro-datas-container" style="margin-top:18px;">
+                <summary style="cursor:pointer;font-weight:700;">Temporadas arquivadas</summary>
+                <div id="listaArquivosRanking" class="agenda-lista" style="margin-top:10px;"><div class="card-mensagem">Carregando histórico...</div></div>
+            </details>
         </section>
 
         <section id="aba-banners" class="tab-content">
@@ -2252,9 +2252,14 @@
                 </article>`).join('');
         }
 
+        let temporadaRankingProfessor = null;
+
         async function carregarRankingProfessor() {
             const rankingContainer = document.getElementById('rankingAtualProfessor');
             const arquivosContainer = document.getElementById('listaArquivosRanking');
+            const painelArquivar = document.getElementById('painelArquivarRanking');
+            painelArquivar.hidden = true;
+            temporadaRankingProfessor = null;
             rankingContainer.innerHTML = '<div class="card-mensagem">Carregando ranking da temporada...</div>';
             arquivosContainer.innerHTML = '<div class="card-mensagem">Carregando histórico...</div>';
             try {
@@ -2262,7 +2267,18 @@
                     apiFetch('/api/ranking'),
                     apiFetch('/api/ranking/arquivos')
                 ]);
-                const ano = Number(dadosRanking.ano) || new Date().getFullYear();
+                const arquivos = dadosArquivos.arquivos || [];
+                renderizarArquivosRanking(arquivos);
+                const temporada = dadosRanking.temporada;
+                const ano = Number(temporada?.ano) || 2027;
+                const anoArquivado = arquivos.some(arquivo => Number(arquivo.ano) === ano);
+                if (!temporada?.aberta || ano < 2027 || anoArquivado) {
+                    const anoInicio = Math.max(2027, anoArquivado ? ano + 1 : ano);
+                    rankingContainer.innerHTML = `<div class="card-mensagem">O ranking da temporada ${anoInicio} começa em 1º de janeiro de ${anoInicio}.</div>`;
+                    return;
+                }
+                temporadaRankingProfessor = temporada;
+                painelArquivar.hidden = false;
                 document.getElementById('anoRankingAtual').textContent = String(ano);
                 const ranking = dadosRanking.ranking || [];
                 if (!ranking.length) {
@@ -2277,7 +2293,6 @@
                     </tr>`).join('');
                     rankingContainer.innerHTML = `<div class="table-responsive"><table class="tabela-resumo"><thead><tr><th>Posição</th><th>Aluno</th><th>Presenças</th><th>Badges</th><th>Pontos</th></tr></thead><tbody>${linhas}</tbody></table></div>`;
                 }
-                renderizarArquivosRanking(dadosArquivos.arquivos || []);
             } catch (error) {
                 const mensagem = escaparHtml(error.message || 'Não foi possível carregar o ranking.');
                 rankingContainer.innerHTML = `<div class="card-mensagem" style="color:#fecaca;">${mensagem}</div>`;
@@ -2286,8 +2301,9 @@
         }
 
         async function arquivarRankingAtual() {
-            const ano = document.getElementById('anoRankingAtual').textContent || String(new Date().getFullYear());
-            if (!confirm(`Arquivar a temporada ${ano}? Será salva uma cópia definitiva do ranking e dos badges. Os dados atuais não serão apagados.`)) return;
+            if (!temporadaRankingProfessor?.aberta) return;
+            const ano = temporadaRankingProfessor.ano;
+            if (!confirm(`Encerrar e arquivar a temporada ${ano}? A classificação e os badges da temporada serão guardados no histórico.`)) return;
 
             const confirmacao = prompt(`Para confirmar o arquivamento da temporada ${ano}, digite exatamente:\nARQUIVAR ${ano}`);
             if (confirmacao === null) return;

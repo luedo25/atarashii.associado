@@ -77,7 +77,8 @@
         .ranking-contagem-unidade { min-width:49px; padding:6px 5px; border:1px solid rgba(148,163,184,.17); border-radius:9px; background:rgba(2,6,23,.28); text-align:center; }
         .ranking-contagem-unidade strong { display:block; color:#bfdbfe; font-size:16px; font-variant-numeric:tabular-nums; line-height:1.1; }
         .ranking-contagem-unidade small { display:block; margin-top:3px; color:var(--text-muted); font-size:9px; text-transform:uppercase; }
-        .ranking-encerrado { color:#fca5a5; font-size:12px; font-weight:750; }
+        .ranking-contagem[hidden] { display:none; }
+        [data-ranking-aberto] { color:#86efac; font-size:12px; font-weight:750; }
         .ranking-title { font-size: 18px; color: #fbbf24; margin-bottom: 8px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px; text-transform: uppercase; letter-spacing: 1px;}
         .ranking-list { display: flex; flex-direction: column; gap: 10px; margin-top: 20px;}
         .ranking-item { display: flex; align-items: center; background: rgba(30, 41, 59, 0.7); padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); gap: 15px; transition: transform 0.2s; }
@@ -770,15 +771,15 @@
             </section>
             <section class="painel-grupo painel-grupo-ranking" aria-labelledby="tituloRankingAssociacao">
                 <h2 class="painel-grupo-titulo" id="tituloRankingAssociacao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/><path d="m12 6 1 2 2 .3-1.5 1.5.4 2.2-1.9-1-1.9 1 .4-2.2L9 8.3l2-.3 1-2Z"/></svg>Ranking da Associação</h2>
-                <div class="ranking-encerramento" data-ranking-countdown role="timer" aria-label="Contagem regressiva para o encerramento do ranking">
-                    <p class="ranking-encerramento-texto"><strong>Encerramento do ranking: 06/12/2026</strong>Tempo restante até o fim do dia:</p>
+                <div class="ranking-encerramento" data-ranking-countdown role="timer" aria-label="Contagem regressiva para o início da temporada">
+                    <p class="ranking-encerramento-texto"><strong data-ranking-titulo>Temporada 2027 · Início em 01/01/2027</strong><span data-ranking-subtitulo>Tempo restante para a abertura do ranking:</span></p>
                     <div class="ranking-contagem" data-ranking-tempo>
                         <span class="ranking-contagem-unidade"><strong data-ranking-dias>--</strong><small>Dias</small></span>
                         <span class="ranking-contagem-unidade"><strong data-ranking-horas>--</strong><small>Horas</small></span>
                         <span class="ranking-contagem-unidade"><strong data-ranking-minutos>--</strong><small>Min</small></span>
                         <span class="ranking-contagem-unidade"><strong data-ranking-segundos>--</strong><small>Seg</small></span>
                     </div>
-                    <span class="ranking-encerrado" data-ranking-encerrado hidden>Ranking encerrado.</span>
+                    <span data-ranking-aberto hidden>Temporada em andamento.</span>
                 </div>
                 <div class="painel-grupo-grade">
                     <div class="painel-resumo-card resumo-badges"><small>Badges</small><strong id="resumoBadgesRestantes">Carregando...</strong><div id="resumoBadgesMiniaturas" class="badges-miniaturas" aria-label="Badges conquistados"></div></div>
@@ -1255,15 +1256,15 @@
 
     <!-- SEÇÃO 5: ESTUDO E DESAFIOS (MEDALHAS) -->
     <div id="ebook" class="tab-content">
-        <div class="ranking-encerramento" data-ranking-countdown role="timer" aria-label="Contagem regressiva para o encerramento do ranking">
-            <p class="ranking-encerramento-texto"><strong>Encerramento do ranking: 06/12/2026</strong>Tempo restante até o fim do dia:</p>
+        <div class="ranking-encerramento" data-ranking-countdown role="timer" aria-label="Contagem regressiva para o início da temporada">
+            <p class="ranking-encerramento-texto"><strong data-ranking-titulo>Temporada 2027 · Início em 01/01/2027</strong><span data-ranking-subtitulo>Tempo restante para a abertura do ranking:</span></p>
             <div class="ranking-contagem" data-ranking-tempo>
                 <span class="ranking-contagem-unidade"><strong data-ranking-dias>--</strong><small>Dias</small></span>
                 <span class="ranking-contagem-unidade"><strong data-ranking-horas>--</strong><small>Horas</small></span>
                 <span class="ranking-contagem-unidade"><strong data-ranking-minutos>--</strong><small>Min</small></span>
                 <span class="ranking-contagem-unidade"><strong data-ranking-segundos>--</strong><small>Seg</small></span>
             </div>
-            <span class="ranking-encerrado" data-ranking-encerrado hidden>Ranking encerrado.</span>
+            <span data-ranking-aberto hidden>Temporada em andamento.</span>
         </div>
 
         <div class="card-conquistas">
@@ -2556,7 +2557,7 @@
                 'badge_kibadachi_parede', 'badge_zen_kokyu', 'badge_prancha_alta', 'badge_saltos_zenkutsu'
             ];
             const badgesConquistados = new Set(
-                (dadosBadges?.badges || [])
+                badgesDaTemporada(dadosBadges)
                     .filter(badge => badge.concluido && badgesDisponiveis.includes(badge.badge_key))
                     .map(badge => badge.badge_key)
             );
@@ -2653,35 +2654,44 @@
         }
     }
 
+    function badgesDaTemporada(dados) {
+        const temporada = dados?.temporada;
+        if (!temporada?.aberta || Number(temporada.ano) < 2027 || !Array.isArray(dados.badges)) return [];
+        return dados.badges.filter(badge => String(badge.mes_referencia || '').startsWith(`${temporada.ano}-`));
+    }
+
     async function carregarBadgesAluno() {
         if (!usuarioAtivo) return;
         try {
             const data = await apiFetch('/api/badges/me');
             
             if (data.sucesso) {
-                atualizarUIBadge(data.badges, 'frequencia_ferro', 'cardBadgeFerro', 'badgeTagStatus');
-                atualizarUIBadge(data.badges, 'guardiao', 'cardBadgeGuardiao', 'badgeTagGuardiao');
-                atualizarUIBadge(data.badges, 'badge_kata_avancado', 'cardBadgeKata', 'badgeTagKata');
-                atualizarUIBadge(data.badges, 'badge_mae_geri', 'cardBadgeMaeGeri', 'badgeTagMaeGeri');
-                atualizarUIBadge(data.badges, 'badge_fisico_abs', 'cardBadgeAbs', 'badgeTagAbs');
-                atualizarUIBadge(data.badges, 'badge_tsuki', 'cardBadgeTsuki', 'badgeTagTsuki');
-                atualizarUIBadge(data.badges, 'badge_prancha_baixa', 'cardBadgePrancha', 'badgeTagPrancha');
-                atualizarUIBadge(data.badges, 'badge_polichinelo', 'cardBadgePolichinelo', 'badgeTagPolichinelo');
-                atualizarUIBadge(data.badges, 'badge_kibadachi_parede', 'cardBadgeKibadachiParede', 'badgeTagKibadachiParede');
-                atualizarUIBadge(data.badges, 'badge_zen_kokyu', 'cardBadgeZenKokyu', 'badgeTagZenKokyu');
-                atualizarUIBadge(data.badges, 'badge_prancha_alta', 'cardBadgePranchaAlta', 'badgeTagPranchaAlta');
-                atualizarUIBadge(data.badges, 'badge_saltos_zenkutsu', 'cardBadgeSaltosZenkutsu', 'badgeTagSaltosZenkutsu');
+                const badges = badgesDaTemporada(data);
+                atualizarUIBadge(badges, 'frequencia_ferro', 'cardBadgeFerro', 'badgeTagStatus');
+                atualizarUIBadge(badges, 'guardiao', 'cardBadgeGuardiao', 'badgeTagGuardiao');
+                atualizarUIBadge(badges, 'badge_kata_avancado', 'cardBadgeKata', 'badgeTagKata');
+                atualizarUIBadge(badges, 'badge_mae_geri', 'cardBadgeMaeGeri', 'badgeTagMaeGeri');
+                atualizarUIBadge(badges, 'badge_fisico_abs', 'cardBadgeAbs', 'badgeTagAbs');
+                atualizarUIBadge(badges, 'badge_tsuki', 'cardBadgeTsuki', 'badgeTagTsuki');
+                atualizarUIBadge(badges, 'badge_prancha_baixa', 'cardBadgePrancha', 'badgeTagPrancha');
+                atualizarUIBadge(badges, 'badge_polichinelo', 'cardBadgePolichinelo', 'badgeTagPolichinelo');
+                atualizarUIBadge(badges, 'badge_kibadachi_parede', 'cardBadgeKibadachiParede', 'badgeTagKibadachiParede');
+                atualizarUIBadge(badges, 'badge_zen_kokyu', 'cardBadgeZenKokyu', 'badgeTagZenKokyu');
+                atualizarUIBadge(badges, 'badge_prancha_alta', 'cardBadgePranchaAlta', 'badgeTagPranchaAlta');
+                atualizarUIBadge(badges, 'badge_saltos_zenkutsu', 'cardBadgeSaltosZenkutsu', 'badgeTagSaltosZenkutsu');
             }
         } catch (err) {
             console.error(err);
         }
     }
 
-    const encerramentoRankingMs = Date.parse('2026-12-07T00:00:00-03:00');
+    let temporadaRankingAluno = { ano: 2027, aberta: false, inicia_em: '2027-01-01T00:00:00-03:00' };
+    let inicioRankingReconsultado = null;
+
     function atualizarContagemRegressivaRanking() {
-        const agora = Date.now();
-        const restante = Math.max(0, encerramentoRankingMs - agora);
-        const totalSegundos = Math.floor(restante / 1000);
+        const temporada = temporadaRankingAluno;
+        const restante = Math.max(0, Date.parse(temporada.inicia_em) - Date.now());
+        const totalSegundos = Math.ceil(restante / 1000);
         const valores = {
             dias: Math.floor(totalSegundos / 86400),
             horas: Math.floor((totalSegundos % 86400) / 3600),
@@ -2693,12 +2703,25 @@
                 const campo = bloco.querySelector(`[data-ranking-${unidade}]`);
                 if (campo) campo.textContent = unidade === 'dias' ? String(valor) : String(valor).padStart(2, '0');
             });
-            const expirado = restante <= 0;
+            const titulo = bloco.querySelector('[data-ranking-titulo]');
+            const subtitulo = bloco.querySelector('[data-ranking-subtitulo]');
             const tempo = bloco.querySelector('[data-ranking-tempo]');
-            const aviso = bloco.querySelector('[data-ranking-encerrado]');
-            if (tempo) tempo.hidden = expirado;
-            if (aviso) aviso.hidden = !expirado;
+            const aviso = bloco.querySelector('[data-ranking-aberto]');
+            titulo.textContent = temporada.aberta
+                ? `Temporada ${temporada.ano}`
+                : `Temporada ${temporada.ano} · Início em 01/01/${temporada.ano}`;
+            subtitulo.hidden = temporada.aberta;
+            if (tempo) tempo.hidden = temporada.aberta;
+            if (aviso) aviso.hidden = !temporada.aberta;
         });
+
+        if (!temporada.aberta && restante === 0 && usuarioAtivo && inicioRankingReconsultado !== temporada.inicia_em) {
+            inicioRankingReconsultado = temporada.inicia_em;
+            carregarRanking();
+            carregarBadgesAluno();
+            carregarResumoPersonalizado();
+            carregarDadosCobrinha();
+        }
     }
     atualizarContagemRegressivaRanking();
     window.setInterval(atualizarContagemRegressivaRanking, 1000);
@@ -2710,7 +2733,17 @@
 
         try {
             const data = await apiFetch('/api/ranking');
-            const rankingFinal = Array.isArray(data?.ranking) ? data.ranking : [];
+            if (Number(data?.temporada?.ano) >= 2027 && Number.isFinite(Date.parse(data.temporada.inicia_em))) {
+                temporadaRankingAluno = data.temporada;
+            }
+            const temporada = temporadaRankingAluno;
+            atualizarContagemRegressivaRanking();
+            if (!data?.temporada?.aberta || !temporada.aberta) {
+                container.innerHTML = `<p style="text-align:center;color:var(--text-muted);">A temporada ${Number(temporada.ano)} ainda não começou.</p>`;
+                if (resumoMinhaColocacao) resumoMinhaColocacao.textContent = '0 pontos · Aguardando início';
+                return;
+            }
+            const rankingFinal = Array.isArray(data.ranking) ? data.ranking : [];
 
             if (rankingFinal.length === 0) {
                 container.innerHTML = "<p style='text-align:center; color:var(--text-muted);'>Nenhuma pontuação registrada ainda.</p>";
@@ -2765,6 +2798,8 @@
     let snakeComida = { x: 14, y: 10 };
     let snakeBombas = [];
     let snakePontosRankingAntesDaPartida = 0;
+    let snakeTemporada = null;
+    let snakeAnoDaPartida = null;
     let snakeDirecao = { x: 1, y: 0 };
     let snakeProximaDirecao = { x: 1, y: 0 };
     let snakePontuacao = 0;
@@ -2982,7 +3017,8 @@
     async function iniciarCobrinha() {
         if (snakeEmJogo) return;
         await snakeCarregamentoDados;
-        if (snakeEnviandoPontuacao) return;
+        if (snakeEmJogo || snakeEnviandoPontuacao) return;
+        snakeAnoDaPartida = snakeTemporada?.aberta && Number(snakeTemporada.ano) >= 2027 ? Number(snakeTemporada.ano) : null;
         snakeCorpo = [{ x: 9, y: 10 }, { x: 8, y: 10 }, { x: 7, y: 10 }];
         snakeDirecao = { x: 1, y: 0 };
         snakeProximaDirecao = { x: 1, y: 0 };
@@ -3087,10 +3123,21 @@
         if (snakeEnviandoPontuacao) return;
         snakeEnviandoPontuacao = true;
         try {
-            const resposta = await apiFetch('/api/jogos/cobrinha/pontuacao', {
+            const resposta = snakeAnoDaPartida === null ? null : await apiFetch('/api/jogos/cobrinha/pontuacao', {
                 method: 'POST',
-                body: JSON.stringify({ pontuacao: snakePontuacao })
+                body: JSON.stringify({ pontuacao: snakePontuacao, ano: snakeAnoDaPartida })
             });
+            if (!resposta?.partida_registrada) {
+                resultadoCard?.classList.remove('snake-resultado-carregando');
+                if (resultadoTitulo) resultadoTitulo.textContent = 'Partida de treino';
+                if (resultadoDetalhe) resultadoDetalhe.textContent = 'As partidas de treino valem apenas a pontuação da própria partida.';
+                document.getElementById('snakeMensagem').textContent = `Fim de jogo! Pontuação da partida: ${snakePontuacao}.`;
+                if (resposta?.temporada) {
+                    await carregarDadosCobrinha();
+                    carregarRanking();
+                }
+                return;
+            }
             const jogo = resposta?.jogo || {};
             document.getElementById('snakeBest').textContent = Number(jogo.maior_pontuacao) || 0;
             const pontosRankingAtual = Number(jogo.pontos_ranking) || 0;
@@ -3119,7 +3166,8 @@
     async function carregarDadosCobrinha() {
         try {
             const resposta = await apiFetch('/api/jogos/cobrinha/me');
-            const jogo = resposta?.jogo || {};
+            snakeTemporada = resposta?.temporada ?? null;
+            const jogo = snakeTemporada?.aberta && Number(snakeTemporada.ano) >= 2027 ? resposta.jogo || {} : {};
             document.getElementById('snakeBest').textContent = Number(jogo.maior_pontuacao) || 0;
             document.getElementById('snakeRankingPoints').textContent = Number(jogo.pontos_ranking) || 0;
         } catch (error) {
@@ -3270,6 +3318,10 @@
         if (idDaAba === 'comunicados') {
             verificarStatusAceite();
             carregarAgendaAluno();
+        }
+        if (idDaAba === 'ebook' && usuarioAtivo) {
+            carregarRanking();
+            carregarBadgesAluno();
         }
         if (idDaAba === 'saldo') buscarFinancas();
     }
