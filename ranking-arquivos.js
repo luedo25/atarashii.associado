@@ -79,10 +79,12 @@
                 if (carregando || carregado) return;
                 carregando = true;
                 estado(destino, 'Carregando classificação...');
+                const consulta = consultaAtual;
                 try {
                     if (!classificacoes.has(ano)) {
                         const resposta = await apiFetch(`/api/ranking/arquivos/${ano}`);
                         if (!Array.isArray(resposta.ranking)) throw new Error('Classificação indisponível.');
+                        if (consulta !== consultaAtual) return;
                         classificacoes.set(ano, resposta.ranking);
                     }
                     exibirTabela(destino, ano, classificacoes.get(ano));
@@ -100,6 +102,7 @@
         }
 
         async function atualizar() {
+            classificacoes.clear();
             if (!painel.open) return;
             const consulta = ++consultaAtual;
             estado(lista, 'Carregando temporadas...');
