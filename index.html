@@ -305,7 +305,7 @@
                 <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Digite sua senha">
             </div>
             <button type="submit" class="btn-login">Entrar</button>
-            <div id="errorMessage" class="error-message">Usuário ou senha incorretos.</div>
+            <div id="errorMessage" class="error-message" role="alert"></div>
         </form>
                     <div class="password-actions">
                         <button type="button" class="link-button" id="openRecovery">Esqueci minha senha</button>
@@ -333,7 +333,7 @@
     <!-- SPINNER OVERLAY PARA LOGIN -->
     <div id="loadingSpinner" class="spinner-overlay">
         <div class="spinner"></div>
-        <div class="spinner-text">Carregando os dados Karateka... Aguarde....</div>
+        <div class="spinner-text" id="progressoLogin" role="status"></div>
     </div>
 
     <dialog id="recoveryDialog" class="recovery-dialog" aria-labelledby="recoveryTitle">
@@ -381,46 +381,92 @@
     </dialog>
 
     <script>
+        async function aguardarApiDoLogin() {
+            const limiteEspera = Date.now() + 120000;
+            const urlSaude = new URL('/api/health', API_URL);
+
+            while (Date.now() < limiteEspera) {
+                if (navigator.onLine === false) {
+                    throw new Error('Sem conexão com a internet. Confira sua conexão e tente novamente.');
+                }
+
+                const consulta = new AbortController();
+                const timeout = setTimeout(() => consulta.abort(), Math.min(8000, limiteEspera - Date.now()));
+                try {
+                    const resposta = await fetch(urlSaude, {
+                        headers: { Accept: 'application/json' },
+                        cache: 'no-store',
+                        signal: consulta.signal
+                    });
+                    if (resposta.ok && resposta.headers.get('Content-Type')?.includes('application/json')) {
+                        const dados = await resposta.json();
+                        if (dados?.status === 'ok') return;
+                    }
+                } catch {
+                    // Durante a inicialização, a resposta do Render pode não chegar ao navegador.
+                    // Repete somente a consulta pública, sem enviar usuário ou senha.
+                } finally {
+                    clearTimeout(timeout);
+                }
+
+                const restante = limiteEspera - Date.now();
+                if (restante > 0) await new Promise(resolve => setTimeout(resolve, Math.min(5000, restante)));
+            }
+
+            throw new Error('O servidor está indisponível no momento. Aguarde alguns instantes e tente entrar novamente.');
+        }
+
         document.getElementById('loginForm').addEventListener('submit', async function(event) {
-            event.preventDefault(); 
-            
-            const usuarioInput = document.getElementById('username').value.trim();
-            const senhaInput = document.getElementById('password').value;
-            const errorMessage = document.getElementById('errorMessage');
+            event.preventDefault();
+
             const botao = this.querySelector('button[type="submit"]');
+            if (botao.disabled) return;
+
+            const usuarioInput = document.getElementById('username').value.trim();
+            const campoSenha = document.getElementById('password');
+            const errorMessage = document.getElementById('errorMessage');
             const loadingSpinner = document.getElementById('loadingSpinner');
+            const progresso = document.getElementById('progressoLogin');
+            const credenciais = JSON.stringify({ usuario: usuarioInput, senha: campoSenha.value });
+            let redirecionando = false;
 
             errorMessage.style.display = 'none';
             botao.disabled = true;
-            botao.textContent = 'Entrando...';
+            botao.textContent = 'Conectando...';
+            progresso.textContent = 'Conectando ao servidor. Se o sistema estiver iniciando, isso pode levar cerca de um minuto.';
 
-            // Inicia a contagem de 2 segundos para exibir o spinner
             const spinnerTimeout = setTimeout(() => {
                 loadingSpinner.style.display = 'flex';
             }, 2000);
 
             try {
+                await aguardarApiDoLogin();
+                botao.textContent = 'Entrando...';
+                progresso.textContent = 'Validando seu acesso...';
                 const dados = await apiFetch('/api/auth/login', {
                     method: 'POST',
-                    body: JSON.stringify({ usuario: usuarioInput, senha: senhaInput }),
-                    timeoutMs: 90000
+                    body: credenciais,
+                    timeoutMs: 30000
                 });
 
                 Auth.salvarSessao(dados);
                 window.location.replace(dados.usuario.tipo === 'professor' ? 'professor.html' : 'area-associado.html');
+                redirecionando = true;
             } catch (error) {
-                // Cancela o spinner se houver erro
-                clearTimeout(spinnerTimeout);
-                loadingSpinner.style.display = 'none';
-                
-                errorMessage.textContent = error.message || 'Usuário ou senha incorretos.';
+                errorMessage.textContent = error instanceof TypeError
+                    ? 'Não foi possível conectar ao servidor. Confira sua conexão e tente novamente.'
+                    : error.message || 'Não foi possível entrar. Tente novamente.';
                 errorMessage.style.display = 'block';
-                document.getElementById('password').value = '';
-                document.getElementById('password').focus();
-                
-                botao.disabled = false;
-                botao.textContent = 'Entrar';
-            } 
+                if (error.message === 'Usuário ou senha inválidos.') campoSenha.value = '';
+                campoSenha.focus();
+            } finally {
+                clearTimeout(spinnerTimeout);
+                if (!redirecionando) {
+                    loadingSpinner.style.display = 'none';
+                    botao.disabled = false;
+                    botao.textContent = 'Entrar';
+                }
+            }
         });
 
         const recoveryDialog = document.getElementById('recoveryDialog');
