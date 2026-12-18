@@ -49,6 +49,13 @@
 
         .badges-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin-top: 10px; }
 
+        .badge-card[hidden], #formDesafio[hidden], #btnRecarregarDesafios[hidden] { display: none; }
+        .badge-icone-desafio { font-size: 24px; line-height: 1; }
+        .desafios-mes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; margin-bottom: 16px; }
+        .desafio-mes-card { padding: 14px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: rgba(30, 41, 59, .55); }
+        .desafio-mes-card h4 { margin: 0 0 6px; color: var(--text-main); }
+        .desafio-mes-card p { margin: 0 0 8px; color: var(--text-muted); font-size: 13px; line-height: 1.45; }
+        .desafio-mes-status { color: #bfdbfe; font-size: 12px; font-weight: 700; }
         .badge-card { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(255, 255, 255, 0.05); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); width: 100%; }
         .badge-card.badge-concluido { background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.9) 100%); border: 1px solid #e2e8f0; box-shadow: 0 0 15px rgba(226, 232, 240, 0.15), inset 0 0 10px rgba(255, 255, 255, 0.05); }
         .badge-card.badge-bloqueado { opacity: 0.6; filter: grayscale(0.8); }
@@ -1284,7 +1291,7 @@
         <div class="card-conquistas">
             <h3 class="titulo-conquistas">🏆 Minhas Conquistas</h3>
             
-            <div class="badges-grid">
+            <div class="badges-grid" id="gradeBadgesAluno">
                 <!-- FREQUÊNCIA DE FERRO -->
                 <div id="cardBadgeFerro" class="badge-card badge-bloqueado">
                     <div class="badge-emblem">
@@ -1298,7 +1305,7 @@
                             <strong class="badge-title">Lenda do Dojo</strong>
                             <span id="badgeTagStatus" class="badge-tag">Em andamento</span>
                         </div>
-                        <p class="badge-desc">Objetivo: Presença acima de 85% por 3 meses seguidos.</p>
+                        <p class="badge-desc">25 pontos por cada sequência de 3 meses consecutivos com pelo menos 85% de presença no total das aulas registradas.</p>
                     </div>
                 </div>
 
@@ -1315,12 +1322,12 @@
                             <strong class="badge-title">Guardião</strong>
                             <span id="badgeTagGuardiao" class="badge-tag">Em andamento</span>
                         </div>
-                        <p class="badge-desc">Objetivo: 100% de presença nas aulas do mês.</p>
+                        <p class="badge-desc">25 pontos por cada mês com 100% de presença nas aulas, sem faltas ou justificativas.</p>
                     </div>
                 </div>
 
                 <!-- KATA ACIMA DA FAIXA -->
-                <div id="cardBadgeKata" class="badge-card badge-bloqueado">
+                <div id="cardBadgeKata" class="badge-card badge-bloqueado" hidden>
                     <div class="badge-emblem">
                         <div class="emblem-ring">
                             <svg class="emblem-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
@@ -1337,7 +1344,7 @@
                 </div>
 
                 <!-- MAE GERI -->
-                <div id="cardBadgeMaeGeri" class="badge-card badge-bloqueado">
+                <div id="cardBadgeMaeGeri" class="badge-card badge-bloqueado" hidden>
                     <div class="badge-emblem">
                         <div class="emblem-ring">
                             <svg class="emblem-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
@@ -1354,7 +1361,7 @@
                 </div>
 
                 <!-- ABDOMINAL -->
-                <div id="cardBadgeAbs" class="badge-card badge-bloqueado">
+                <div id="cardBadgeAbs" class="badge-card badge-bloqueado" hidden>
                     <div class="badge-emblem">
                         <div class="emblem-ring">
                             <svg class="emblem-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
@@ -1371,7 +1378,7 @@
                 </div>
 
                 <!-- TSUKI -->
-                <div id="cardBadgeTsuki" class="badge-card badge-bloqueado">
+                <div id="cardBadgeTsuki" class="badge-card badge-bloqueado" hidden>
                     <div class="badge-emblem">
                         <div class="emblem-ring">
                             <svg class="emblem-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 2.5z"></path></svg>
@@ -1388,7 +1395,7 @@
                 </div>
 
                 <!-- PRANCHA BAIXA 2 MIN -->
-                <div id="cardBadgePrancha" class="badge-card badge-bloqueado">
+                <div id="cardBadgePrancha" class="badge-card badge-bloqueado" hidden>
                     <div class="badge-emblem">
                         <div class="emblem-ring">
                             <svg class="emblem-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
@@ -1405,7 +1412,7 @@
                 </div>
 
                 <!-- 150X POLICHINELO -->
-                <div id="cardBadgePolichinelo" class="badge-card badge-bloqueado">
+                <div id="cardBadgePolichinelo" class="badge-card badge-bloqueado" hidden>
                     <div class="badge-emblem">
                         <div class="emblem-ring">
                             <svg class="emblem-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1"></circle><path d="m9 20 3-6 3 6"></path><path d="m6 8 6 2 6-2"></path><path d="M12 10v4"></path></svg>
@@ -1422,7 +1429,7 @@
                 </div>
 
                 <!-- KIBADACHI PAREDE 3 MIN -->
-                <div id="cardBadgeKibadachiParede" class="badge-card badge-bloqueado">
+                <div id="cardBadgeKibadachiParede" class="badge-card badge-bloqueado" hidden>
                     <div class="badge-emblem">
                         <div class="emblem-ring">
                             <svg class="emblem-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2z"></path><path d="M9 9h6v6H9z"></path></svg>
@@ -1439,7 +1446,7 @@
                 </div>
 
                 <!-- NOVO BADGE: ZEN-KOKYU -->
-                <div id="cardBadgeZenKokyu" class="badge-card badge-bloqueado">
+                <div id="cardBadgeZenKokyu" class="badge-card badge-bloqueado" hidden>
                     <div class="badge-emblem">
                         <div class="emblem-ring">
                             <svg class="emblem-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
@@ -1456,7 +1463,7 @@
                 </div>
 
                 <!-- NOVO BADGE: PRANCHA ALTA -->
-                <div id="cardBadgePranchaAlta" class="badge-card badge-bloqueado">
+                <div id="cardBadgePranchaAlta" class="badge-card badge-bloqueado" hidden>
                     <div class="badge-emblem">
                         <div class="emblem-ring">
                             <svg class="emblem-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14"></path><path d="M5 2h14"></path><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"></path><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"></path></svg>
@@ -1473,7 +1480,7 @@
                 </div>
 
                 <!-- NOVO BADGE: SALTOS ZENKUTSU -->
-                <div id="cardBadgeSaltosZenkutsu" class="badge-card badge-bloqueado">
+                <div id="cardBadgeSaltosZenkutsu" class="badge-card badge-bloqueado" hidden>
                     <div class="badge-emblem">
                         <div class="emblem-ring">
                             <svg class="emblem-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"></path><path d="M19 12l-7-7"></path></svg>
@@ -1492,30 +1499,22 @@
             </div>
         </div>
 
-        <h3 style="margin-top: 35px;">🎯 Desafios Práticos em Vídeo</h3>
+        <h3 style="margin-top: 35px;">🎯 Desafios do mês</h3>
         <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
-            Grave o vídeo, selecione o desafio e envie diretamente por aqui. O vídeo será encaminhado ao Sensei para avaliação.
+            Dois desafios são liberados por aluno no primeiro dia do mês. Após a aprovação, envios feitos até o dia 14 valem 40 pontos e envios a partir do dia 15 valem 25.
         </p>
+        <p id="estadoDesafiosMes" role="status" style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">Consultando desafios do mês...</p>
+        <div id="desafiosMesLista" class="desafios-mes-grid"></div>
+        <button type="button" id="btnRecarregarDesafios" class="btn-action" hidden>Consultar novamente</button>
         <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); padding: 20px; border-radius: var(--radius-md);">
-            <form id="formDesafio">
+            <form id="formDesafio" hidden>
                 <strong style="display: block; font-size: 14px; color: var(--text-main); margin-bottom: 10px;">Enviar desafio para o Sensei</strong>
-                <label style="display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 6px;">Selecione o desafio:</label>
+                <label for="nomeDesafio" style="display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 6px;">Selecione o desafio:</label>
                 <select id="nomeDesafio" required style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-main); margin-bottom: 15px;">
                     <option value="">Escolha...</option>
-                    <option value="Kata - Acima da Faixa">Kata - Acima da Faixa</option>
-                    <option value="100x Mae Geri">100x Mae Geri (Chute Frontal)</option>
-                    <option value="150x Abdominal">Desafio Físico (150x abdominal)</option>
-                    <option value="200x Tsuki">200x Tsuki (Soco frontal)</option>
-                    <option value="Prancha Baixa 2 Min">Prancha Baixa por 2 Minutos</option>
-                    <option value="150x Polichinelo">150x Polichinelo (Sem pausa)</option>
-                    <option value="Kibadachi Parede 3 Min">Base Kibadachi com as Costas na Parede (3 min)</option>
-                    <!-- NOVOS DESAFIOS ADICIONADOS -->
-                    <option value="Zen-Kokyu 2 Min">Zen-Kokyu (Resistência de Abdômen)</option>
-                    <option value="Prancha Alta 3 Min">Prancha Isométrica Alta (3 min)</option>
-                    <option value="Saltos Zenkutsu 2 Min">Saltos na Base Zenkutsu-Dachi (2 min)</option>
                 </select>
 
-                <label style="display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 6px;">Vídeo do desafio (MP4, WebM ou MOV, até 200 MB):</label>
+                <label for="videoDesafio" style="display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 6px;">Vídeo do desafio (MP4, WebM ou MOV, até 200 MB):</label>
                 <input id="videoDesafio" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" required style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-main); margin-bottom: 10px;">
                 <p id="progressoEnvioDesafio" role="status" style="font-size: 12px; color: var(--text-muted); margin: 0 0 12px;"></p>
                 <progress id="barraEnvioDesafio" value="0" max="100" hidden style="display:block; width:100%; height:14px; margin:-4px 0 14px;"></progress>
@@ -1529,7 +1528,8 @@
         <div class="ranking-container">
             <h3 class="ranking-title">🏆 Ranking Geral do Dojo</h3>
             <p style="font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 20px;">
-                Ganhe 25 pontos por cada conquista, 2 pontos por aula presente e até 100 pontos extras no jogo da cobrinha: 1 ponto a cada 20 no jogo, mais 10 de bônus ao alcançar 50.
+                Ganhe 40 ou 25 pontos por desafio mensal aprovado, 25 por conquista de presença e 2 por aula presente.
+                Na cobrinha, ganhe 1 ponto a cada 20 no jogo e mais 10 de bônus ao alcançar 50, até o limite de 100 pontos extras.
             </p>
             <div id="listaRanking" class="ranking-list">
                 <p style="text-align: center; color: var(--text-muted);">Carregando ranking oficial...</p>
@@ -2527,11 +2527,10 @@
 
     async function carregarResumoPersonalizado() {
         try {
-            const [agenda, frequencia, exames, dadosBadges] = await Promise.all([
+            const [agenda, frequencia, exames] = await Promise.all([
                 Agenda.listar(),
                 apiFetch('/api/frequencia/me'),
-                apiFetch('/api/exames/me'),
-                apiFetch('/api/badges/me')
+                apiFetch('/api/exames/me')
             ]);
             listaAgendaAluno = Array.isArray(agenda?.eventos) ? agenda.eventos : [];
             atualizarPendenciaResumo('agenda', contarEventosSemResposta(listaAgendaAluno));
@@ -2571,37 +2570,6 @@
                 ? 'Há menos de 1 mês na faixa'
                 : `Há ${mesesNaFaixa} ${mesesNaFaixa === 1 ? 'mês' : 'meses'} na faixa`;
         await carregarObjetivoEstudos(faixaAtual);
-            const badgesDisponiveis = [
-                'frequencia_ferro', 'guardiao', 'badge_kata_avancado', 'badge_mae_geri',
-                'badge_fisico_abs', 'badge_tsuki', 'badge_prancha_baixa', 'badge_polichinelo',
-                'badge_kibadachi_parede', 'badge_zen_kokyu', 'badge_prancha_alta', 'badge_saltos_zenkutsu'
-            ];
-            const badgesConquistados = new Set(
-                badgesDaTemporada(dadosBadges)
-                    .filter(badge => badge.concluido && badgesDisponiveis.includes(badge.badge_key))
-                    .map(badge => badge.badge_key)
-            );
-            const badgesRestantes = badgesDisponiveis.length - badgesConquistados.size;
-            const badgesEl = document.getElementById('resumoBadgesRestantes');
-            badgesEl.textContent = `${badgesConquistados.size} conquistados · ${badgesRestantes} faltam`;
-            badgesEl.classList.toggle('alerta', badgesRestantes > 0);
-            const mapaBadges = [
-                ['frequencia_ferro', 'cardBadgeFerro'], ['guardiao', 'cardBadgeGuardiao'],
-                ['badge_kata_avancado', 'cardBadgeKata'], ['badge_mae_geri', 'cardBadgeMaeGeri'],
-                ['badge_fisico_abs', 'cardBadgeAbs'], ['badge_tsuki', 'cardBadgeTsuki'],
-                ['badge_prancha_baixa', 'cardBadgePrancha'], ['badge_polichinelo', 'cardBadgePolichinelo'],
-                ['badge_kibadachi_parede', 'cardBadgeKibadachiParede'], ['badge_zen_kokyu', 'cardBadgeZenKokyu'],
-                ['badge_prancha_alta', 'cardBadgePranchaAlta'], ['badge_saltos_zenkutsu', 'cardBadgeSaltosZenkutsu']
-            ];
-            const miniaturasEl = document.getElementById('resumoBadgesMiniaturas');
-            miniaturasEl.innerHTML = mapaBadges
-                .filter(([chave]) => badgesConquistados.has(chave))
-                .map(([, cardId]) => {
-                    const card = document.getElementById(cardId);
-                    const icone = card?.querySelector('.emblem-ring')?.innerHTML || '';
-                    const titulo = card?.querySelector('.badge-title')?.textContent?.trim() || 'Badge conquistado';
-                    return `<span class="badge-miniatura" title="${escaparHtml(titulo)}" aria-label="${escaparHtml(titulo)}">${icone}</span>`;
-                }).join('');
         } catch (error) {
             console.error('Erro ao carregar resumo personalizado:', error);
             await carregarObjetivoEstudos(faixaAtualAluno);
@@ -2660,50 +2628,183 @@
         }
     }
 
-    function atualizarUIBadge(badgesArray, badgeKey, cardId, tagId, tituloConcluido = "Conquistado!") {
-        const card = document.getElementById(cardId);
-        const tag = document.getElementById(tagId);
-        const ehConquistado = badgesArray.some(b => b.badge_key === badgeKey && b.concluido);
-        
-        if (ehConquistado) {
-            if (card) card.classList.replace('badge-bloqueado', 'badge-concluido');
-            if (tag) tag.textContent = tituloConcluido;
-        } else {
-            if (card) card.classList.replace('badge-concluido', 'badge-bloqueado');
-            if (tag) tag.textContent = "Em andamento";
-        }
-    }
+    const cardsBadgesExistentes = new Map([
+        ['frequencia_ferro', 'cardBadgeFerro'], ['guardiao', 'cardBadgeGuardiao'],
+        ['badge_kata_avancado', 'cardBadgeKata'], ['badge_mae_geri', 'cardBadgeMaeGeri'],
+        ['badge_fisico_abs', 'cardBadgeAbs'], ['badge_tsuki', 'cardBadgeTsuki'],
+        ['badge_prancha_baixa', 'cardBadgePrancha'], ['badge_polichinelo', 'cardBadgePolichinelo'],
+        ['badge_kibadachi_parede', 'cardBadgeKibadachiParede'], ['badge_zen_kokyu', 'cardBadgeZenKokyu'],
+        ['badge_prancha_alta', 'cardBadgePranchaAlta'], ['badge_saltos_zenkutsu', 'cardBadgeSaltosZenkutsu']
+    ]);
+    let badgesAtivosAluno = null;
+    let dadosDesafiosMes = null;
+    let consultaDesafiosMes = null;
 
     function badgesDaTemporada(dados) {
         const temporada = dados?.temporada;
         if (!temporada?.aberta || Number(temporada.ano) < 2027 || !Array.isArray(dados.badges)) return [];
-        return dados.badges.filter(badge => String(badge.mes_referencia || '').startsWith(`${temporada.ano}-`));
+        return dados.badges.filter(badge => badge.concluido && String(badge.mes_referencia || '').startsWith(`${temporada.ano}-`));
+    }
+
+    function textoConquistas(total) {
+        return `${total} ${total === 1 ? 'conquista' : 'conquistas'}`;
+    }
+
+    function renderizarBadgesAluno() {
+        const badges = badgesAtivosAluno || [];
+        const conquistas = new Map();
+        for (const badge of badges) {
+            const acumulado = conquistas.get(badge.badge_key) || { info: badge, total: 0, pontos: 0 };
+            acumulado.total++;
+            acumulado.pontos += Number(badge.pontos) || 25;
+            conquistas.set(badge.badge_key, acumulado);
+        }
+
+        const liberados = new Map((dadosDesafiosMes?.desafios || []).map(desafio => [desafio.badge_key, desafio]));
+        const rotuloConquista = (premio, desafio) => {
+            if (premio) return `${textoConquistas(premio.total)} · ${premio.pontos} pts`;
+            return desafio?.status_envio ? 'Enviado neste mês' : desafio ? 'Liberado neste mês' : 'Em andamento';
+        };
+
+        const miniaturas = [];
+        for (const [chave, id] of cardsBadgesExistentes) {
+            const card = document.getElementById(id);
+            const premio = conquistas.get(chave);
+            const desafio = liberados.get(chave);
+            const presenca = chave === 'frequencia_ferro' || chave === 'guardiao';
+            card.hidden = !presenca && !premio && !desafio;
+            card.classList.toggle('badge-concluido', Boolean(premio));
+            card.classList.toggle('badge-bloqueado', !premio);
+            card.querySelector('.badge-tag').textContent = rotuloConquista(premio, desafio);
+            if (premio) {
+                const titulo = card.querySelector('.badge-title').textContent.trim();
+                miniaturas.push({ rotulo: `${titulo} (${textoConquistas(premio.total)})`, icone: card.querySelector('.emblem-ring').innerHTML });
+            }
+        }
+
+        const grade = document.getElementById('gradeBadgesAluno');
+        grade.querySelectorAll('.badge-desafio-novo').forEach(card => card.remove());
+        const chaves = new Set([...liberados.keys(), ...conquistas.keys()]);
+        for (const chave of chaves) {
+            if (cardsBadgesExistentes.has(chave)) continue;
+            const premio = conquistas.get(chave);
+            const desafio = liberados.get(chave);
+            const dados = desafio || premio?.info;
+            if (!dados?.badge_nome) continue;
+            const icone = `<span class="badge-icone-desafio" aria-hidden="true">${escaparHtml(dados.icone)}</span>`;
+            grade.insertAdjacentHTML('beforeend', `
+                <div class="badge-card badge-desafio-novo ${premio ? 'badge-concluido' : 'badge-bloqueado'}">
+                    <div class="badge-emblem"><div class="emblem-ring">${icone}</div></div>
+                    <div class="badge-info">
+                        <div class="badge-header">
+                            <strong class="badge-title">${escaparHtml(dados.badge_nome)}</strong>
+                            <span class="badge-tag">${escaparHtml(rotuloConquista(premio, desafio))}</span>
+                        </div>
+                        <p class="badge-desc">${escaparHtml(dados.nome || dados.desafio_nome)} · ${escaparHtml(dados.meta)}</p>
+                    </div>
+                </div>`);
+            if (premio) miniaturas.push({ rotulo: `${dados.badge_nome} (${textoConquistas(premio.total)})`, icone });
+        }
+
+        if (badgesAtivosAluno) {
+            const resumo = document.getElementById('resumoBadgesRestantes');
+            const disponiveis = (dadosDesafiosMes?.desafios || []).filter(desafio => !desafio.status_envio).length;
+            const textoMes = disponiveis === 1 ? '1 desafio disponível' : `${disponiveis} desafios disponíveis`;
+            resumo.textContent = dadosDesafiosMes?.temporada_aberta
+                ? `${textoConquistas(badges.length)} · ${textoMes}`
+                : textoConquistas(badges.length);
+            resumo.classList.toggle('alerta', disponiveis > 0);
+            document.getElementById('resumoBadgesMiniaturas').innerHTML = miniaturas.map(item =>
+                `<span class="badge-miniatura" title="${escaparHtml(item.rotulo)}" aria-label="${escaparHtml(item.rotulo)}">${item.icone}</span>`
+            ).join('');
+        }
     }
 
     async function carregarBadgesAluno() {
         if (!usuarioAtivo) return;
         try {
-            const data = await apiFetch('/api/badges/me');
-            
-            if (data.sucesso) {
-                const badges = badgesDaTemporada(data);
-                atualizarUIBadge(badges, 'frequencia_ferro', 'cardBadgeFerro', 'badgeTagStatus');
-                atualizarUIBadge(badges, 'guardiao', 'cardBadgeGuardiao', 'badgeTagGuardiao');
-                atualizarUIBadge(badges, 'badge_kata_avancado', 'cardBadgeKata', 'badgeTagKata');
-                atualizarUIBadge(badges, 'badge_mae_geri', 'cardBadgeMaeGeri', 'badgeTagMaeGeri');
-                atualizarUIBadge(badges, 'badge_fisico_abs', 'cardBadgeAbs', 'badgeTagAbs');
-                atualizarUIBadge(badges, 'badge_tsuki', 'cardBadgeTsuki', 'badgeTagTsuki');
-                atualizarUIBadge(badges, 'badge_prancha_baixa', 'cardBadgePrancha', 'badgeTagPrancha');
-                atualizarUIBadge(badges, 'badge_polichinelo', 'cardBadgePolichinelo', 'badgeTagPolichinelo');
-                atualizarUIBadge(badges, 'badge_kibadachi_parede', 'cardBadgeKibadachiParede', 'badgeTagKibadachiParede');
-                atualizarUIBadge(badges, 'badge_zen_kokyu', 'cardBadgeZenKokyu', 'badgeTagZenKokyu');
-                atualizarUIBadge(badges, 'badge_prancha_alta', 'cardBadgePranchaAlta', 'badgeTagPranchaAlta');
-                atualizarUIBadge(badges, 'badge_saltos_zenkutsu', 'cardBadgeSaltosZenkutsu', 'badgeTagSaltosZenkutsu');
-            }
-        } catch (err) {
-            console.error(err);
+            const dados = await apiFetch('/api/badges/me');
+            badgesAtivosAluno = badgesDaTemporada(dados);
+            renderizarBadgesAluno();
+        } catch (error) {
+            if (!badgesAtivosAluno) document.getElementById('resumoBadgesRestantes').textContent = 'Conquistas indisponíveis';
+            console.error('Erro ao consultar conquistas:', error);
         }
     }
+
+    function renderizarDesafiosDoMes() {
+        const estado = document.getElementById('estadoDesafiosMes');
+        const lista = document.getElementById('desafiosMesLista');
+        const formulario = document.getElementById('formDesafio');
+        const select = document.getElementById('nomeDesafio');
+        const selecionado = select.value;
+        const desafios = dadosDesafiosMes?.desafios || [];
+        const disponiveis = desafios.filter(desafio => !desafio.status_envio);
+        const rotulosStatus = { pendente: 'Aguardando avaliação', aprovado: 'Aprovado', reprovado: 'Reprovado' };
+
+        lista.innerHTML = desafios.map(desafio => `
+            <article class="desafio-mes-card">
+                <h4>${escaparHtml(desafio.nome)}</h4>
+                <p>${escaparHtml(desafio.meta)}</p>
+                <span class="desafio-mes-status">${escaparHtml(desafio.badge_nome)} · ${escaparHtml(rotulosStatus[desafio.status_envio] || 'Disponível para envio')}</span>
+            </article>
+        `).join('');
+        select.replaceChildren(new Option('Escolha...', ''));
+        for (const desafio of disponiveis) select.add(new Option(desafio.nome, desafio.codigo));
+        if (disponiveis.some(desafio => desafio.codigo === selecionado)) select.value = selecionado;
+        formulario.hidden = disponiveis.length === 0;
+
+        const proxima = dadosDesafiosMes?.proxima_liberacao;
+        const diaLiberacao = proxima ? new Date(proxima).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '';
+        if (!dadosDesafiosMes) {
+            estado.textContent = 'Não foi possível carregar os desafios do mês.';
+        } else if (!dadosDesafiosMes.temporada_aberta) {
+            estado.textContent = `Os desafios serão liberados em ${diaLiberacao}.`;
+        } else {
+            const mesAtual = new Date(`${dadosDesafiosMes.mes_referencia}-15T12:00:00Z`)
+                .toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' });
+            const envio = disponiveis.length
+                ? `Envios de hoje valem ${dadosDesafiosMes.pontos_hoje} pontos se aprovados.`
+                : 'Você já enviou os dois desafios do mês.';
+            estado.textContent = `${mesAtual}: ${envio} Próxima liberação em ${diaLiberacao}.`;
+        }
+        document.getElementById('btnRecarregarDesafios').hidden = Boolean(dadosDesafiosMes);
+        renderizarBadgesAluno();
+    }
+
+    function carregarDesafiosDoMes() {
+        if (!usuarioAtivo) return;
+        if (consultaDesafiosMes) return consultaDesafiosMes;
+        consultaDesafiosMes = apiFetch('/api/desafio/mes')
+            .then(dados => {
+                if (!Array.isArray(dados?.desafios)) throw new Error('Resposta inválida ao consultar os desafios.');
+                dadosDesafiosMes = dados;
+            })
+            .catch(error => {
+                console.error('Erro ao consultar desafios do mês:', error);
+                dadosDesafiosMes = null;
+            })
+            .finally(() => {
+                consultaDesafiosMes = null;
+                renderizarDesafiosDoMes();
+            });
+        return consultaDesafiosMes;
+    }
+
+    document.getElementById('btnRecarregarDesafios').addEventListener('click', carregarDesafiosDoMes);
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && document.getElementById('ebook').classList.contains('active') && !envioDesafioEmAndamento) {
+            carregarDesafiosDoMes();
+        }
+    });
+
+    setInterval(() => {
+        if (!document.hidden && !envioDesafioEmAndamento && document.getElementById('ebook').classList.contains('active')
+            && Date.now() >= Date.parse(dadosDesafiosMes?.proxima_atualizacao)) {
+            carregarDesafiosDoMes();
+        }
+    }, 60000);
 
     let temporadaRankingAluno = { ano: 2027, aberta: false, inicia_em: '2027-01-01T00:00:00-03:00' };
     let inicioRankingReconsultado = null;
@@ -3404,6 +3505,7 @@
         if (idDaAba === 'ebook' && usuarioAtivo) {
             carregarRanking();
             carregarBadgesAluno();
+            carregarDesafiosDoMes();
         }
         if (idDaAba === 'saldo') buscarFinancas();
     }
@@ -3624,12 +3726,13 @@
 
     document.getElementById('formDesafio').addEventListener('submit', async function(e) {
         e.preventDefault();
-        const nomeDesafio = document.getElementById('nomeDesafio').value;
+        const codigoDesafio = document.getElementById('nomeDesafio').value;
         const video = document.getElementById('videoDesafio').files[0];
         const progresso = document.getElementById('progressoEnvioDesafio');
         const barra = document.getElementById('barraEnvioDesafio');
 
-        if (!nomeDesafio || !video) return alert("Selecione o desafio e o vídeo antes de enviar.");
+        if (envioDesafioEmAndamento) return;
+        if (!codigoDesafio || !video || !dadosDesafiosMes) return alert('Selecione o desafio e o vídeo antes de enviar.');
         if (video.size > 200 * 1024 * 1024) return alert("O vídeo pode ter no máximo 200 MB.");
 
         const btnSubmit = this.querySelector('button[type="submit"]');
@@ -3645,7 +3748,8 @@
 
         try {
             const dados = new FormData();
-            dados.append('nome_desafio', nomeDesafio);
+            dados.append('desafio_codigo', codigoDesafio);
+            dados.append('mes_referencia', dadosDesafiosMes.mes_referencia);
             dados.append('video', video);
             const result = await enviarDesafioComProgresso(dados, percentual => {
                 barra.value = percentual;
@@ -3665,6 +3769,7 @@
             esconderBloqueioEnvioDesafio();
             btnSubmit.disabled = false;
             btnSubmit.style.opacity = '1';
+            carregarDesafiosDoMes();
         }
     });
 
@@ -3691,6 +3796,8 @@
                         <div><strong>Desafio:</strong> ${escaparHtml(item.nome_desafio)}</div>
                         <div><strong>Vídeo:</strong> <span style="color: #60a5fa;">${String(item.link_video || '').includes('forms.gle') ? 'Enviado via Google Forms' : 'Enviado pelo aplicativo'}</span></div>
                         <div><strong>Status:</strong> <span style="color: ${corBadge}; font-weight: bold; text-transform: uppercase;">${escaparHtml(item.status)}</span></div>
+                        ${item.pontos_creditados > 0 ? `<div><strong>Pontos no ranking:</strong> ${Number(item.pontos_creditados)}</div>` : ''}
+                        ${item.status === 'pendente' && item.pontos_previstos ? `<div><strong>Pontos se aprovado:</strong> ${Number(item.pontos_previstos)}</div>` : ''}
                         ${comentarioHtml}
                         <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Solicitado em: ${escaparHtml(item.data_solicitacao)}</div>
                     </div>
@@ -3998,7 +4105,8 @@
                 carregarResumoAvaliacaoFisicaAluno(),
                 carregarGraficoFrequencia(),
                 carregarStatusJustificativas(),
-                carregarMeusDesafios()
+                carregarMeusDesafios(),
+                carregarDesafiosDoMes()
             ]);
 
             registrarPushNativo();
