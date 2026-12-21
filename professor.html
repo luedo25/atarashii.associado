@@ -843,7 +843,7 @@
                     <label for="filtroAgendaStatus">Status</label>
                     <select id="filtroAgendaStatus">
                         <option value="todos">Todos</option>
-                        <option value="agendado">Agendado</option>
+                        <option value="agendado" selected>Agendado</option>
                         <option value="pendente">Pendente</option>
                         <option value="concluido">Concluído</option>
                     </select>
@@ -851,7 +851,7 @@
                 <div class="filtro-campo">
                     <label for="filtroAgendaCategoria">Categoria</label>
                     <select id="filtroAgendaCategoria">
-                        <option value="todos">Todas</option>
+                        <option value="todos" selected>Todas</option>
                         <option value="acao">Ação da Associação</option>
                         <option value="treinamento">Treinamento</option>
                         <option value="campeonato">Campeonato</option>
@@ -1018,11 +1018,11 @@
                     </div>
                     <div class="filtro-campo">
                         <label for="dataInicioJustificativa">📅 Data Inicial:</label>
-                        <input type="date" id="dataInicioJustificativa">
+                        <input type="date" id="dataInicioJustificativa" value="2027-01-01">
                     </div>
                     <div class="filtro-campo">
                         <label for="dataFimJustificativa">📅 Data Final:</label>
-                        <input type="date" id="dataFimJustificativa">
+                        <input type="date" id="dataFimJustificativa" value="2027-12-31">
                     </div>
                 </div>
                 <button onclick="carregarJustificativasProfessor()" class="btn-filtrar">🔍 Filtrar Justificativas</button>
@@ -1099,11 +1099,11 @@
                     </div>
                     <div class="filtro-campo">
                         <label for="dataInicio">📅 Data Inicial:</label>
-                        <input type="date" id="dataInicio">
+                        <input type="date" id="dataInicio" value="2027-01-01">
                     </div>
                     <div class="filtro-campo">
                         <label for="dataFim">📅 Data Final:</label>
-                        <input type="date" id="dataFim">
+                        <input type="date" id="dataFim" value="2027-12-31">
                     </div>
                 </div>
                 <button onclick="carregarResumoFrequencia()" class="btn-filtrar">🔍 Consultar Frequência</button>
@@ -1366,17 +1366,6 @@
         let listaAgenda = [];
         let perfilAlunoAtual = null;
         const URL_API_SERVIDOR = API_URL;
-
-        function preencherFiltrosComPeriodoAtual() {
-            const hoje = new Date();
-            const ano = hoje.getFullYear();
-            const mes = String(hoje.getMonth() + 1).padStart(2, '0');
-            const dia = String(hoje.getDate()).padStart(2, '0');
-            const inicioAno = `${ano}-01-01`;
-            const fimAtual = `${ano}-${mes}-${dia}`;
-            ['dataInicio', 'dataInicioJustificativa'].forEach(id => { const campo = document.getElementById(id); if (campo && !campo.value) campo.value = inicioAno; });
-            ['dataFim', 'dataFimJustificativa'].forEach(id => { const campo = document.getElementById(id); if (campo && !campo.value) campo.value = fimAtual; });
-        }
 
         async function fetchAutenticado(url, opcoes = {}) {
             const caminho = url.startsWith(URL_API_SERVIDOR) ? url.slice(URL_API_SERVIDOR.length) : url;
@@ -2860,7 +2849,6 @@
             if (!usuario) return;
 
             usuarioAtivo = usuario.usuario;
-            preencherFiltrosComPeriodoAtual();
             inputAnoExame.value = String(new Date().getFullYear());
             periodoNovoExame = { mes: selectMesExame.value, ano: inputAnoExame.value };
             atualizarCalculoExame();
