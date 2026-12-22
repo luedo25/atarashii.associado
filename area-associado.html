@@ -404,6 +404,11 @@
         @media (max-width: 520px) { .painel-grupo { padding:14px; border-radius:16px; } .painel-grupo-ranking .painel-grupo-grade { grid-template-columns:1fr; } }
         @media (max-width: 560px) { .painel-pendencias-lista { grid-template-columns:1fr; } .avaliacao-fisica-lista { grid-template-columns:1fr; } .avaliacao-fisica-registro { padding:8px; } .avaliacao-fisica-detalhes { grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; } .avaliacao-fisica-detalhe { padding:7px 4px; } .avaliacao-fisica-detalhe small { font-size:7px; letter-spacing:0; } .avaliacao-fisica-controles { width:100%; } .btn-filtro-avaliacao { width:100%; } .avaliacao-fisica-filtros { grid-template-columns:1fr; width:100%; } .avaliacao-fisica-acoes-filtro { grid-column:1; } .painel-pendencia-linha { gap:6px; padding:9px; } .painel-pendencia-label { font-size:12px; } .painel-pendencia-status { white-space:nowrap; } }
 
+        .filtro-periodo-campo { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: min(180px, 100%); }
+        .filtro-periodo-campo > label { font-size: 11px; color: var(--text-muted); font-weight: bold; }
+        .filtro-periodo-mes-ano { display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem; gap: 4px; }
+        .filtro-periodo-mes-ano select, .filtro-periodo-mes-ano input { width: 100%; min-width: 0; min-height: 36px; padding: 6px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-main); font-size: 12px; }
+
         .btn-action { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; background: var(--accent-blue); color: white; border: none; border-radius: var(--radius-md); font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: none; transition: all 0.2s; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25); }
         .btn-action:active { transform: scale(0.98); opacity: 0.9; }
         .btn-whatsapp { background: #22c55e; box-shadow: 0 4px 12px rgba(34, 197, 94, 0.25); }
@@ -826,14 +831,24 @@
             <h3 style="justify-content: center; margin-bottom: 15px;">📊 Frequência de Aulas</h3>
 
             <div id="filtroFrequencia" style="display: flex; gap: 8px; align-items: center; justify-content: center; margin-bottom: 15px; background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color); flex-wrap: wrap;">
-                <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 120px;">
-                    <label for="mesInicioFrequencia" style="font-size: 11px; color: var(--text-muted); font-weight: bold;">Mês Inicial:</label>
-                    <input type="month" id="mesInicioFrequencia" style="padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-main); font-size: 12px; width: 100%;">
+                <div class="filtro-periodo-campo">
+                    <label for="mesInicioFrequencia">Mês inicial:</label>
+                    <div class="filtro-periodo-mes-ano">
+                        <select id="mesInicioFrequencia" data-filtro-mes>
+                            <option value="01" selected>Janeiro</option>
+                        </select>
+                        <input type="number" id="anoInicioFrequencia" value="2027" min="1" max="9999" step="1" inputmode="numeric" required aria-label="Ano inicial da frequência">
+                    </div>
                 </div>
 
-                <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 120px;">
-                    <label for="mesFimFrequencia" style="font-size: 11px; color: var(--text-muted); font-weight: bold;">Mês Final:</label>
-                    <input type="month" id="mesFimFrequencia" style="padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-main); font-size: 12px; width: 100%;">
+                <div class="filtro-periodo-campo">
+                    <label for="mesFimFrequencia">Mês final:</label>
+                    <div class="filtro-periodo-mes-ano">
+                        <select id="mesFimFrequencia" data-filtro-mes>
+                            <option value="12" selected>Dezembro</option>
+                        </select>
+                        <input type="number" id="anoFimFrequencia" value="2027" min="1" max="9999" step="1" inputmode="numeric" required aria-label="Ano final da frequência">
+                    </div>
                 </div>
 
                 <button onclick="carregarGraficoFrequencia()" style="padding: 8px 12px; background: var(--accent-blue); color: white; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; cursor: margin-top: 15px; align-self: flex-end;">
@@ -900,14 +915,24 @@
             <h4 style="margin-top: 25px; margin-bottom: 10px; font-size: 14px; color: var(--text-muted);">Status dos Pedidos de Justificativa</h4>
             
             <div id="filtroJustificativa" style="display: flex; gap: 8px; align-items: center; justify-content: center; margin-bottom: 15px; background: rgba(15, 23, 42, 0.4); padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border-color); flex-wrap: wrap;">
-                <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 120px;">
-                    <label for="mesInicioJustificativa" style="font-size: 11px; color: var(--text-muted); font-weight: bold;">Mês Inicial:</label>
-                    <input type="month" id="mesInicioJustificativa" style="padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-main); font-size: 12px; width: 100%;">
+                <div class="filtro-periodo-campo">
+                    <label for="mesInicioJustificativa">Mês inicial:</label>
+                    <div class="filtro-periodo-mes-ano">
+                        <select id="mesInicioJustificativa" data-filtro-mes>
+                            <option value="01" selected>Janeiro</option>
+                        </select>
+                        <input type="number" id="anoInicioJustificativa" value="2027" min="1" max="9999" step="1" inputmode="numeric" required aria-label="Ano inicial das justificativas">
+                    </div>
                 </div>
 
-                <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 120px;">
-                    <label for="mesFimJustificativa" style="font-size: 11px; color: var(--text-muted); font-weight: bold;">Mês Final:</label>
-                    <input type="month" id="mesFimJustificativa" style="padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-main); font-size: 12px; width: 100%;">
+                <div class="filtro-periodo-campo">
+                    <label for="mesFimJustificativa">Mês final:</label>
+                    <div class="filtro-periodo-mes-ano">
+                        <select id="mesFimJustificativa" data-filtro-mes>
+                            <option value="12" selected>Dezembro</option>
+                        </select>
+                        <input type="number" id="anoFimJustificativa" value="2027" min="1" max="9999" step="1" inputmode="numeric" required aria-label="Ano final das justificativas">
+                    </div>
                 </div>
 
                 <button onclick="carregarStatusJustificativas()" style="padding: 8px 12px; background: var(--accent-blue); color: white; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; cursor: pointer; margin-top: 15px; align-self: flex-end;">
@@ -2410,18 +2435,39 @@
         }
     }
 
-    function preencherFiltrosComPeriodoAtual() {
-        const agora = new Date();
-        const ano = agora.getFullYear();
-        const mesAtual = String(agora.getMonth() + 1).padStart(2, '0');
-        const inicioAno = `${ano}-01`;
-        const fimAtual = `${ano}-${mesAtual}`;
-        ['mesInicioFrequencia', 'mesInicioJustificativa'].forEach(id => {
-            const campo = document.getElementById(id); if (campo && !campo.value) campo.value = inicioAno;
+    function preencherOpcoesDosFiltrosDeMes() {
+        const meses = [
+            'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+            'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+        ];
+
+        document.querySelectorAll('[data-filtro-mes]').forEach(campo => {
+            const mesInicial = campo.value;
+            campo.replaceChildren(...meses.map((nome, indice) => {
+                const valor = String(indice + 1).padStart(2, '0');
+                return new Option(nome, valor, valor === mesInicial, valor === mesInicial);
+            }));
         });
-        ['mesFimFrequencia', 'mesFimJustificativa'].forEach(id => {
-            const campo = document.getElementById(id); if (campo && !campo.value) campo.value = fimAtual;
-        });
+    }
+
+    function obterPeriodoDosFiltros(tipo) {
+        const anoInicio = document.getElementById(`anoInicio${tipo}`);
+        const anoFim = document.getElementById(`anoFim${tipo}`);
+        if (!anoInicio.reportValidity() || !anoFim.reportValidity()) return null;
+
+        const mesInicio = document.getElementById(`mesInicio${tipo}`).value;
+        const mesFim = document.getElementById(`mesFim${tipo}`).value;
+        const inicio = `${String(anoInicio.valueAsNumber).padStart(4, '0')}-${mesInicio}`;
+        const fim = `${String(anoFim.valueAsNumber).padStart(4, '0')}-${mesFim}`;
+
+        if (inicio > fim) {
+            alert('O mês inicial deve ser anterior ou igual ao mês final.');
+            return null;
+        }
+
+        const ultimoDia = new Date(`${fim}-01T00:00:00Z`);
+        ultimoDia.setUTCMonth(ultimoDia.getUTCMonth() + 1, 0);
+        return { dataInicio: `${inicio}-01`, dataFim: ultimoDia.toISOString().slice(0, 10) };
     }
 
     function normalizarPeriodoExame(periodo) {
@@ -3668,10 +3714,9 @@
     
     async function carregarStatusJustificativas() {
         const container = document.getElementById('listaJustificativasAluno'); if (!container) return;
-        const agora = new Date(); const periodoInicioPadrao = `${agora.getFullYear()}-01`, periodoFimPadrao = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}`;
-        const dataInicio = `${document.getElementById('mesInicioJustificativa')?.value || periodoInicioPadrao}-01`;
-        const [anoFim, mesFim] = (document.getElementById('mesFimJustificativa')?.value || periodoFimPadrao).split('-').map(Number);
-        const dataFim = `${anoFim}-${String(mesFim).padStart(2, '0')}-${String(new Date(anoFim, mesFim, 0).getDate()).padStart(2, '0')}`;
+        const periodo = obterPeriodoDosFiltros('Justificativa');
+        if (!periodo) return;
+        const { dataInicio, dataFim } = periodo;
 
         try {
             const dados = await apiFetch('/api/justificativa/me');
@@ -3847,10 +3892,9 @@
         const containerLista = document.getElementById('listaRelatorioFrequencia');
         if (!usuarioAtivo || !containerLista) return;
 
-        const agora = new Date(); const periodoInicioPadrao = `${agora.getFullYear()}-01`, periodoFimPadrao = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}`;
-        const dataInicio = `${document.getElementById('mesInicioFrequencia')?.value || periodoInicioPadrao}-01`;
-        const [anoFim, mesFim] = (document.getElementById('mesFimFrequencia')?.value || periodoFimPadrao).split('-').map(Number);
-        const dataFim = `${anoFim}-${String(mesFim).padStart(2, '0')}-${String(new Date(anoFim, mesFim, 0).getDate()).padStart(2, '0')}`;
+        const periodo = obterPeriodoDosFiltros('Frequencia');
+        if (!periodo) return;
+        const { dataInicio, dataFim } = periodo;
 
         containerLista.innerHTML = "Carregando histórico detalhado...";
 
@@ -3885,10 +3929,9 @@
     let instanciaGrafico = null;
     async function carregarGraficoFrequencia() {
         if (!usuarioAtivo || !document.getElementById('graficoFrequencia')) return;
-        const agora = new Date(); const periodoInicioPadrao = `${agora.getFullYear()}-01`, periodoFimPadrao = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}`;
-        const dataInicio = `${document.getElementById('mesInicioFrequencia')?.value || periodoInicioPadrao}-01`;
-        const [anoFim, mesFim] = (document.getElementById('mesFimFrequencia')?.value || periodoFimPadrao).split('-').map(Number);
-        const dataFim = `${anoFim}-${String(mesFim).padStart(2, '0')}-${String(new Date(anoFim, mesFim, 0).getDate()).padStart(2, '0')}`;
+        const periodo = obterPeriodoDosFiltros('Frequencia');
+        if (!periodo) return;
+        const { dataInicio, dataFim } = periodo;
 
         try {
             const dadosFreq = await apiFetch(`/api/frequencia/me?dataInicio=${encodeURIComponent(dataInicio)}&dataFim=${encodeURIComponent(dataFim)}`);
@@ -4098,11 +4141,11 @@
 
     document.addEventListener('DOMContentLoaded', async () => {
         try {
+            preencherOpcoesDosFiltrosDeMes();
             const usuario = await Auth.exigirSessao('aluno');
             if (!usuario) return;
 
             usuarioAtivo = usuario.usuario;
-            preencherFiltrosComPeriodoAtual();
             nomeDoAluno = usuario.nome || 'Associado';
             atualizarNomeBoasVindas(nomeDoAluno);
             window.addEventListener('resize', () => atualizarNomeBoasVindas(nomeDoAluno));
