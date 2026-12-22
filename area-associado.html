@@ -562,25 +562,56 @@
         .raspadinha-nota { margin-top:10px; color:#aebacb; font-size:11px; line-height:1.45; }
         @media (max-width:380px) { .raspadinha-dialog { padding:20px 13px 16px; } .raspadinha-board { padding:7px; gap:4px; } }
 
-        .btn-detalhes-faixa {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 8px 4px;
-            border: 0;
-            background: transparent;
-            color: inherit;
-            font: inherit;
-            font-weight: 700;
-            text-decoration: underline;
-            text-underline-offset: 3px;
-            cursor: pointer;
-            white-space: nowrap;
+        .exames-faixa-lista {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+            gap: 10px;
         }
+        .exames-faixa-estado { padding: 10px 0; color: var(--text-muted); text-align: center; }
+        .exames-faixa-estado.erro { color: #fca5a5; }
+        .btn-detalhes-faixa {
+            display: grid;
+            grid-template-columns: 5px minmax(0, 1fr) 32px;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            min-height: 66px;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            background: var(--bg-primary);
+            background: linear-gradient(120deg, color-mix(in srgb, var(--cor-faixa) 22%, #0f172a), #0f172a 85%);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .15);
+            color: var(--text-main);
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+        .btn-detalhes-faixa::before {
+            content: '';
+            align-self: stretch;
+            border: 1px solid rgba(255, 255, 255, .25);
+            border-radius: 5px;
+            background: var(--cor-faixa);
+        }
+        .btn-detalhes-faixa:hover { border-color: #94a3b8; }
         .btn-detalhes-faixa:focus-visible {
-            border-radius: 4px;
-            outline: 2px solid currentColor;
+            outline: 2px solid #93c5fd;
             outline-offset: 2px;
+        }
+        .exame-faixa-texto { display: grid; gap: 4px; overflow-wrap: anywhere; }
+        .exame-faixa-nome { font-size: 14px; font-weight: 750; }
+        .exame-faixa-periodo { color: #cbd5e1; font-size: 12px; }
+        .exame-faixa-seta {
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            border: 1px solid rgba(148, 163, 184, .24);
+            border-radius: 10px;
+            background: rgba(148, 163, 184, .1);
+            font-size: 22px;
+            line-height: 1;
         }
         .exame-detalhes-lista {
             display: grid;
@@ -992,16 +1023,8 @@
         </section>
         <section class="exam-card" aria-labelledby="tituloExamesFaixa">
             <header class="exam-card-heading"><span class="exam-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4H4v3a5 5 0 0 0 5 5M17 4h3v3a5 5 0 0 1-5 5"/><path d="M7 3h10v7a5 5 0 0 1-10 0z"/><path d="m12 6 1 2 2 .3-1.5 1.5.4 2.2-1.9-1-1.9 1 .4-2.2L9 8.3l2-.3z"/></svg></span><div><h3 id="tituloExamesFaixa">Exames de Faixa</h3><p>Selecione uma faixa para ver os detalhes e as observações dos professores.</p></div></header>
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr><th>FAIXA</th><th>Ano</th><th>KIHON</th><th>KATA</th><th>KUMITE</th><th>Perguntas</th><th>TOTAL</th><th>MÉDIA</th></tr>
-                    </thead>
-                    <tbody id="corpoTabelaNotas">
-                        <tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 20px;">Carregando histórico de exames...</td></tr>
-                    </tbody>
-                </table>
-            </div>
+            <p id="estadoExamesFaixa" class="exames-faixa-estado" role="status">Carregando histórico de exames...</p>
+            <div id="listaExamesFaixa" class="exames-faixa-lista"></div>
             <dialog id="modalDetalhesExame" class="perfil-dialog" aria-labelledby="tituloDetalhesExame">
                 <div class="perfil-dialog-content">
                     <div class="perfil-dialog-header">
@@ -2395,43 +2418,45 @@
     });
 
     async function carregarNotasAluno() {
-        const tabelaBody = document.getElementById('corpoTabelaNotas');
-        if (!tabelaBody) return;
-        tabelaBody.innerHTML = '<tr><td colspan="8" style="text-align:center">Carregando histórico...</td></tr>';
+        const lista = document.getElementById('listaExamesFaixa');
+        const estado = document.getElementById('estadoExamesFaixa');
+        if (!lista || !estado) return;
+        lista.replaceChildren();
+        estado.hidden = false;
+        estado.classList.remove('erro');
+        estado.textContent = 'Carregando histórico de exames...';
 
         try {
             const historico = await apiFetch('/api/exames/me');
             if (!Array.isArray(historico) || historico.length === 0) {
-                tabelaBody.innerHTML = '<tr><td colspan="8" style="text-align:center">Nenhum exame registrado.</td></tr>';
+                estado.textContent = 'Nenhum exame registrado.';
                 return;
             }
 
-            tabelaBody.innerHTML = '';
-            historico.forEach(exame => {
-                const linha = document.createElement('tr');
-                const corFaixa = /^#[0-9a-f]{3,8}$/i.test(exame.cor_faixa || '') ? exame.cor_faixa : '#ffffff';
-                const corTexto = /^#[0-9a-f]{3,8}$/i.test(exame.cor_texto || '') ? exame.cor_texto : '#0f172a';
-                linha.innerHTML = `
-                    <td style="background-color: ${corFaixa}; color: ${corTexto}; border-radius: 4px;">
-                        <button type="button" class="btn-detalhes-faixa" aria-haspopup="dialog">
-                            ${escaparHtml(exame.faixa)} <span aria-hidden="true">↗</span>
-                        </button>
-                    </td>
-                    <td>${escaparHtml(exame.ano)}</td>
-                    <td>${formatarNotaDoExame(exame.kihon)}</td>
-                    <td>${formatarNotaDoExame(exame.kata)}</td>
-                    <td>${formatarNotaDoExame(exame.kumite)}</td>
-                    <td>${formatarNotaDoExame(exame.perguntas)}</td>
-                    <td class="col-total">${formatarNotaDoExame(exame.total)}</td>
-                    <td class="col-media">${formatarNotaDoExame(exame.media)}</td>
+            const botoes = historico.map(exame => {
+                const corFaixa = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(exame.cor_faixa || '') ? exame.cor_faixa : '#ffffff';
+                const periodo = normalizarPeriodoExame(exame.ano);
+                const botaoFaixa = document.createElement('button');
+                botaoFaixa.type = 'button';
+                botaoFaixa.className = 'btn-detalhes-faixa';
+                botaoFaixa.style.setProperty('--cor-faixa', corFaixa);
+                botaoFaixa.setAttribute('aria-haspopup', 'dialog');
+                botaoFaixa.setAttribute('aria-controls', 'modalDetalhesExame');
+                botaoFaixa.innerHTML = `
+                    <span class="exame-faixa-texto">
+                        <span class="exame-faixa-nome">Faixa ${escaparHtml(exame.faixa)}</span>
+                        <span class="exame-faixa-periodo">${escaparHtml(periodo)}</span>
+                    </span>
+                    <span class="exame-faixa-seta" aria-hidden="true">›</span>
                 `;
-                const botaoFaixa = linha.querySelector('.btn-detalhes-faixa');
-                botaoFaixa.setAttribute('aria-label', `Ver detalhes da faixa ${exame.faixa}, ${normalizarPeriodoExame(exame.ano)}`);
                 botaoFaixa.addEventListener('click', () => abrirDetalhesExame(exame));
-                tabelaBody.appendChild(linha);
+                return botaoFaixa;
             });
+            lista.replaceChildren(...botoes);
+            estado.hidden = true;
         } catch (error) {
-            tabelaBody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#f87171">${escaparHtml(error.message)}</td></tr>`;
+            estado.classList.add('erro');
+            estado.textContent = error.message || 'Não foi possível carregar o histórico de exames.';
         }
     }
 
